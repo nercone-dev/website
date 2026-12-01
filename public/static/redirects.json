@@ -4,11 +4,6 @@
   "email-secondary": {"type": "redirect", "content": "mailto:nenaicone@nercone.dev"},
   "email-tertiary":  {"type": "redirect", "content": "mailto:nercone@proton.me"},
 
-  "github":      {"type": "redirect", "content": "https://github.com/nercone-dev/"},
-  "orcid":       {"type": "redirect", "content": "https://orcid.org/0009-0001-3615-0962/"},
-  "huggingface": {"type": "redirect", "content": "https://huggingface.co/nercone-hg/"},
-  "tryhackme":   {"type": "redirect", "content": "https://tryhackme.com/p/nercone/"},
-
   "twitter":           {"type": "alias",    "content": "twitter-primary"},
   "twitter-primary":   {"type": "redirect", "content": "https://twitter.com/nercone_x/"},
   "twitter-secondary": {"type": "redirect", "content": "https://twitter.com/nercone_y/"},
@@ -30,6 +25,13 @@
   "pixiv":      {"type": "redirect", "content": "https://pixiv.net/users/120041600/"},
   "soundcloud": {"type": "redirect", "content": "https://soundcloud.com/nercone/"},
   "vrchat":     {"type": "redirect", "content": "https://vrchat.com/home/user/usr_3f47312d-6fdf-4f12-85a0-b578d14d8e9c/"},
+
+  "github":      {"type": "redirect", "content": "https://github.com/nercone-dev/"},
+  "orcid":       {"type": "redirect", "content": "https://orcid.org/0009-0001-3615-0962/"},
+  "huggingface": {"type": "redirect", "content": "https://huggingface.co/nercone-hg/"},
+  
+  "hackerone": {"type": "redirect", "content": "https://hackerone.com/nercone-dev/"},
+  "tryhackme": {"type": "redirect", "content": "https://tryhackme.com/p/nercone/"},
 
   "qiita": {"type": "redirect", "content": "https://qiita.com/nercone/"},
   "zenn":  {"type": "redirect", "content": "https://zenn.dev/nercone/"},
