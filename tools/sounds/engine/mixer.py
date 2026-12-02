@@ -2,13 +2,14 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
-from typing import ClassVar, Dict, Optional, Tuple
+from typing import ClassVar, Collection, Dict, Optional, Tuple
 
 import numpy as np
 
-from dsp import Buffer, Instrument, Signal
-from effects import Delay, Limiter, Loudness, Reverb
-from midi import MIDIFile, Track
+from engine.dsp import Buffer, Signal
+from engine.instruments import Instrument
+from engine.effects import Delay, Limiter, Loudness, Reverb
+from engine.midi import Controller, MIDIFile, Percussion, Track
 
 @dataclass
 class Strip:
@@ -27,7 +28,7 @@ class Strip:
 class Ducking:
     # Side-chain style ducking driven by note onsets of one track (typically the kick).
     track: str
-    pitches: Tuple[int, ...] = (36,)
+    pitches: Tuple[int, ...] = (Percussion.BASS_DRUM,)
     attack: float = 0.006
     release: float = 0.22
 
@@ -47,9 +48,6 @@ class Master:
     loop: Optional[float] = None
 
 class Mixer:
-    # MIDI control numbers from the General MIDI specification.
-    VOLUME: ClassVar[int] = 7
-    EXPRESSION: ClassVar[int] = 11
     # Controller changes glide over this time, as on most synthesizers, instead of stepping.
     SLEW: ClassVar[float] = 0.01
 
@@ -73,7 +71,7 @@ class Mixer:
         # a short glide; GM maps both to 40*log10(v/127) dB, i.e. an amplitude of (v/127)^2.
         result: Optional[Buffer] = None
         slew = max(int(Mixer.SLEW * self.rate), 1)
-        for number in (Mixer.VOLUME, Mixer.EXPRESSION):
+        for number in (Controller.VOLUME, Controller.EXPRESSION):
             events = sorted((control for control in track.controls if control.number == number), key=lambda control: control.time)
             if not events:
                 continue
@@ -103,8 +101,9 @@ class Mixer:
     def render(self, midi: MIDIFile, strips: Dict[str, Strip], master: Master) -> Buffer:
         return self.finish(self.mix(midi, strips, master), master)
 
-    def mix(self, midi: MIDIFile, strips: Dict[str, Strip], master: Master) -> Buffer:
-        # The stereo bus before mastering: every track, the effect returns, and for a loop the
+    def mix(self, midi: MIDIFile, strips: Dict[str, Strip], master: Master, solo: Optional[Collection[str]] = None) -> Buffer:
+        # The stereo bus before mastering: every track (or only the `solo` ones, with the
+        # timing and ducking of the whole song), the effect returns, and for a loop the
         # overhang folded back onto the start.
         self.cache.clear()
         end = midi.seconds(midi.length())
@@ -123,6 +122,8 @@ class Mixer:
         for track in midi.tracks:
             if track.name not in strips:
                 raise KeyError(f"No mixer strip for track {track.name!r}")
+            if solo is not None and track.name not in solo:
+                continue
             strip = strips[track.name]
             buffer = np.zeros((2, count), dtype=np.float32)
             for note in track.notes:

@@ -9,10 +9,10 @@ import time
 from pathlib import Path
 from typing import ClassVar, Dict, List, Optional, Type
 
-from audio import Encoder
-from midi import MIDIFile
-from mixer import Mixer
-from score import Song
+from engine.audio import Encoder
+from engine.midi import MIDIFile
+from engine.mixer import Mixer
+from engine.score import Song
 from songs.alarms import DefaultAlarm, WakeUpAlarm
 from songs.mirai import Mirai
 from songs.notifications import AlertNotification, CautionNotification, DefaultNotification, InformationNotification, MessageNotification, WarningNotification
@@ -57,15 +57,25 @@ class Builder:
         parser.add_argument("--output", type=Path, default=cls.default_output, help="output directory")
         parser.add_argument("--format", action="append", dest="formats", choices=sorted({".flac", ".mp3", ".opus", ".wav"}), help="audio formats (default: .flac and .mp3)")
         options = parser.parse_args(arguments)
-        selected: List[str] = []
-        for argument in options.songs or sorted(cls.songs):
-            matches = cls.select(argument)
-            if not matches:
-                parser.error(f"unknown song: {argument}")
-            selected += [name for name in matches if name not in selected]
+        try:
+            selected = cls.expand(options.songs)
+        except KeyError as error:
+            parser.error(f"unknown song: {error.args[0]}")
         builder = cls(options.output, options.formats or cls.default_formats)
         for name in selected:
             builder.build(cls.songs[name]())
+
+    @classmethod
+    def expand(cls, arguments: List[str]) -> List[str]:
+        # Song paths for command-line arguments, in order and without repeats; every song
+        # when there are none. Raises KeyError for an argument that selects nothing.
+        selected: List[str] = []
+        for argument in arguments or sorted(cls.songs):
+            matches = cls.select(argument)
+            if not matches:
+                raise KeyError(argument)
+            selected += [name for name in matches if name not in selected]
+        return selected
 
     @classmethod
     def select(cls, argument: str) -> List[str]:

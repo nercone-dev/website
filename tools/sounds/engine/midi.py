@@ -59,6 +59,25 @@ class Pitch:
     def frequency(pitch: float, reference: float = 440.0) -> float:
         return reference * 2.0 ** ((pitch - 69.0) / 12.0)
 
+class Controller:
+    # Control change numbers from the General MIDI specification.
+    VOLUME: ClassVar[int] = 7
+    EXPRESSION: ClassVar[int] = 11
+
+class Percussion:
+    # Keys of the General MIDI Level 1 percussion map (played on MIDI channel 10, which is
+    # channel index 9 here).
+    CHANNEL: ClassVar[int] = 9
+    BASS_DRUM: ClassVar[int] = 36
+    SNARE: ClassVar[int] = 38
+    HAND_CLAP: ClassVar[int] = 39
+    CLOSED_HI_HAT: ClassVar[int] = 42
+    LOW_TOM: ClassVar[int] = 45
+    OPEN_HI_HAT: ClassVar[int] = 46
+    HI_MID_TOM: ClassVar[int] = 48
+    CRASH_CYMBAL: ClassVar[int] = 49
+    MARACAS: ClassVar[int] = 70
+
 @dataclass(frozen=True)
 class Note:
     start: int

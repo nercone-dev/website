@@ -6,7 +6,7 @@ from typing import Tuple
 
 import numpy as np
 
-from dsp import Buffer, Signal
+from engine.dsp import Buffer, Signal
 
 @dataclass(frozen=True)
 class Reverb:

@@ -2,17 +2,17 @@ from __future__ import annotations
 
 from typing import ClassVar, Dict, Tuple
 
-from effects import Limiter
-from midi import MIDIFile
-from mixer import Ducking, Master, Strip
-from score import Part
+from engine.midi import MIDIFile, Percussion
+from engine.mixer import Ducking, Master, Strip
 from songs.interface import Interface
+from songs.palette import Palette
 
 class DefaultAlarm(Interface):
     # Alarms and timers: the cadence of an alarm clock (four quick notes, a rest, repeat),
     # which everyone recognises at once, played as chord arpeggios on a synth pluck, round
-    # tones and the chime instead of a buzzer beep, over a pad and bass that hold each chord
-    # through the rest.
+    # tones and soft keys an octave below instead of a buzzer beep, over a pad and bass that
+    # hold each chord through the rest. The keys give the arpeggio harmonics and an insistent
+    # edge (an FM chime did this before, and sounded like a 2000s phone).
     # A seamless 4 s loop; play it repeated until stopped.
     name: ClassVar[str] = "alarm-default"
     title: ClassVar[str] = "Alarm"
@@ -30,10 +30,10 @@ class DefaultAlarm(Interface):
     LOOP: ClassVar[float] = 8.0
 
     def compose(self) -> MIDIFile:
-        midi, score = self.score()
+        score = self.score()
         pluck = score.part("Pluck", channel=0, program=84)
         tone = score.part("Tone", channel=5, program=80)
-        chime = score.part("Chime", channel=1, program=11)
+        keys = score.part("Keys", channel=1, program=4)
         shimmer = score.part("Shimmer", channel=2, program=81)
         pad = score.part("Pad", channel=3, program=89)
         bass = score.part("Bass", channel=4, program=33)
@@ -42,25 +42,25 @@ class DefaultAlarm(Interface):
                 velocity = DefaultAlarm.ACCENTS[index] - (group % 2) * 3
                 pluck.note(beat + index * 0.25, pitch, 0.2, velocity)
                 tone.note(beat + index * 0.25, pitch, 0.2, velocity - 8)
-                chime.note(beat + index * 0.25, Part.pitch(pitch) - 12, 0.16, velocity - 20)
+                keys.note(beat + index * 0.25, pitch, 0.16, velocity - 20, transpose=-12)
             shimmer.note(beat, pitches[0], 0.5, 70)
             # The last chord is cut short, so little of it rings on into the start of the loop.
             pad.chord(beat, voicing, 1.5 if group == len(DefaultAlarm.GROUPS) - 1 else 2.0, 74)
             bass.note(beat, root, 1.0, 92)
-        return midi
+        return score.midi
 
     def strips(self) -> Dict[str, Strip]:
         return {
-            "Pluck": Strip(Interface.pluck(), gain=-3.0, pan=-0.1, reverb=0.18),
-            "Tone": Strip(Interface.tone(), gain=-6.0, reverb=0.18),
-            "Chime": Strip(Interface.chime(), gain=-10.0, reverb=0.12),
-            "Shimmer": Strip(Interface.shimmer(), gain=-6.0, pan=0.25, reverb=0.3, delay=0.2),
-            "Pad": Strip(Interface.pad(), gain=-15.0, reverb=0.35, highpass=150.0),
-            "Bass": Strip(Interface.bass(), gain=-15.0, reverb=0.03),
+            "Pluck": Strip(Palette.pluck(), gain=-3.0, pan=-0.1, reverb=0.18),
+            "Tone": Strip(Palette.tone(), gain=-6.0, reverb=0.18),
+            "Keys": Strip(Palette.keys(decay=1.0, release=0.12), gain=-4.0, reverb=0.12),
+            "Shimmer": Strip(Palette.shimmer(), gain=-6.0, pan=0.25, reverb=0.3, delay=0.2),
+            "Pad": Strip(Palette.pad(), gain=-15.0, reverb=0.35, highpass=150.0),
+            "Bass": Strip(Palette.bass(), gain=-15.0, reverb=0.03),
         }
 
     def master(self) -> Master:
-        return Master(reverb=Interface.room(), delay=Interface.echo(), loudness=-16.0, limiter=Limiter(ceiling=-1.0), tail=3.0, loop=Interface.seconds(DefaultAlarm.LOOP))
+        return Master(reverb=Palette.room(), delay=Palette.echo(), loudness=-16.0, tail=3.0, loop=Interface.seconds(DefaultAlarm.LOOP))
 
 class WakeUpAlarm(Interface):
     # Waking up in the morning. In small studies by McFarlane et al., people who woke to
@@ -104,14 +104,14 @@ class WakeUpAlarm(Interface):
     LOOP: ClassVar[float] = 32.0
 
     def compose(self) -> MIDIFile:
-        midi, score = self.score()
+        score = self.score()
         pluck = score.part("Pluck", channel=0, program=84)
         pad = score.part("Pad", channel=1, program=89)
         bass = score.part("Bass", channel=2, program=33)
         whistle = score.part("Whistle", channel=3, program=78)
         tone = score.part("Tone", channel=4, program=80)
-        shaker = score.part("Shaker", channel=9)
-        kick = score.part("Kick", channel=10)
+        shaker = score.part("Shaker", channel=Percussion.CHANNEL)
+        kick = score.part("Kick", channel=Percussion.CHANNEL)
         for bar in range(8):
             start = bar * 4.0
             root, voicing, tones = WakeUpAlarm.BARS[bar % 4]
@@ -126,28 +126,28 @@ class WakeUpAlarm(Interface):
             bass.note(start + 2.5, root, 1.4, 84)
             if second:
                 for eighth in range(8):
-                    shaker.note(start + eighth * 0.5, 70, 0.25, 56 if eighth % 2 == 0 else 72)
+                    shaker.note(start + eighth * 0.5, Percussion.MARACAS, 0.25, 56 if eighth % 2 == 0 else 72)
                 for beat in (0.0, 2.0):
-                    kick.note(start + beat, 36, 0.25, 84)
+                    kick.note(start + beat, Percussion.BASS_DRUM, 0.25, 84)
         for beat, pitch, length in WakeUpAlarm.MELODY:
             second = beat >= 16.0
             whistle.note(beat, pitch, length, (92 if beat % 2 == 0 else 84) - (0 if second else 3))
-            tone.note(beat, Part.pitch(pitch) - 12, min(length, 1.0), 70 if second else 56)
-        return midi
+            tone.note(beat, pitch, min(length, 1.0), 70 if second else 56, transpose=-12)
+        return score.midi
 
     def strips(self) -> Dict[str, Strip]:
         return {
-            "Pluck": Strip(Interface.pluck(), gain=-4.0, reverb=0.2),
-            "Pad": Strip(Interface.pad(), gain=-14.0, reverb=0.35, highpass=180.0, duck=0.2),
-            "Bass": Strip(Interface.bass(), gain=-15.0, reverb=0.03),
-            "Whistle": Strip(Interface.whistle(), gain=-9.0, pan=0.1, reverb=0.35, delay=0.15),
-            "Tone": Strip(Interface.tone(), gain=-6.0, pan=-0.12, reverb=0.25),
-            "Shaker": Strip(Interface.shaker(), gain=-22.0, pan=0.25, reverb=0.1, lowpass=10000.0),
-            "Kick": Strip(Interface.kick(), gain=-6.0, reverb=0.02),
+            "Pluck": Strip(Palette.pluck(), gain=-4.0, reverb=0.2),
+            "Pad": Strip(Palette.pad(), gain=-14.0, reverb=0.35, highpass=180.0, duck=0.2),
+            "Bass": Strip(Palette.bass(), gain=-15.0, reverb=0.03),
+            "Whistle": Strip(Palette.whistle(), gain=-9.0, pan=0.1, reverb=0.35, delay=0.15),
+            "Tone": Strip(Palette.tone(), gain=-6.0, pan=-0.12, reverb=0.25),
+            "Shaker": Strip(Palette.shaker(), gain=-22.0, pan=0.25, reverb=0.1, lowpass=10000.0),
+            "Kick": Strip(Palette.kick(), gain=-6.0, reverb=0.02),
         }
 
     def master(self) -> Master:
         return Master(
-            reverb=Interface.room(), delay=Interface.echo(), ducking=Ducking("Kick"),
-            loudness=-14.0, limiter=Limiter(ceiling=-1.0), tail=4.0, loop=Interface.seconds(WakeUpAlarm.LOOP),
+            reverb=Palette.room(), delay=Palette.echo(), ducking=Ducking("Kick", (Percussion.BASS_DRUM,)),
+            loudness=-14.0, tail=4.0, loop=Interface.seconds(WakeUpAlarm.LOOP),
         )

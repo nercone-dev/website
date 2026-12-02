@@ -5,10 +5,11 @@ import numpy as np
 import pytest
 
 from build import Builder
-from dsp import Additive, Partial, Signal
-from effects import Delay, Limiter, Reverb
-from midi import MIDIFile, Tempo, Track
-from mixer import Master, Mixer, Strip
+from engine.dsp import Envelope, Signal
+from engine.instruments import Analog
+from engine.effects import Delay, Limiter, Reverb
+from engine.midi import MIDIFile, Tempo, Track
+from engine.mixer import Master, Mixer, Strip
 
 class TestLoops:
     # A seamless loop is one period of a periodic signal: repeating the file must sound the
@@ -50,8 +51,8 @@ class TestLoops:
         assert np.allclose(looped, long[:, 3 * period:4 * period], atol=1e-6)
 
     @staticmethod
-    def tone() -> Additive:
-        return Additive((Partial(1.0, 1.0, 3.0), Partial(2.0, 0.3, 1.0)), attack=0.005, release=0.5)
+    def tone() -> Analog:
+        return Analog("triangle", amplitude=Envelope(0.005, 3.0, 0.0, 0.5), cutoff=4000.0)
 
     @staticmethod
     def score(passes: int) -> MIDIFile:

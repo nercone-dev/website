@@ -4,9 +4,9 @@ from typing import ClassVar
 import numpy as np
 import pytest
 
-from effects import Limiter, Loudness
-from midi import MIDIFile, Tempo, Track
-from mixer import Mixer
+from engine.effects import Limiter, Loudness
+from engine.midi import MIDIFile, Tempo, Track
+from engine.mixer import Mixer
 
 class TestEffects:
     RATE: ClassVar[int] = 48000

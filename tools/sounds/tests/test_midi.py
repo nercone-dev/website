@@ -2,7 +2,7 @@ from typing import List, Tuple
 
 import pytest
 
-from midi import KeySignature, MIDIFile, Pitch, Tempo, TimeSignature, Track, VLQ
+from engine.midi import KeySignature, MIDIFile, Pitch, Tempo, TimeSignature, Track, VLQ
 
 class TestMIDI:
     # Examples from the Standard MIDI File 1.0 specification, "Variable-Length Quantities".

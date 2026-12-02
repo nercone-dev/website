@@ -7,7 +7,7 @@ from typing import ClassVar, Dict, List
 
 import numpy as np
 
-from dsp import Buffer
+from engine.dsp import Buffer
 
 class Encoder:
     # Encodes float stereo audio with FFmpeg; the format follows the file extension.

@@ -2,11 +2,12 @@ from __future__ import annotations
 
 from typing import ClassVar, Dict, Tuple
 
-from dsp import FM, Additive, Analog, Envelope, Partial
-from effects import Delay, Limiter, Reverb
-from midi import KeySignature, MIDIFile, Tempo
-from mixer import Strip, Master
-from score import Score, Song
+from engine.dsp import Envelope
+from engine.instruments import Analog
+from engine.midi import KeySignature, MIDIFile
+from engine.mixer import Master, Strip
+from engine.score import Score, Song
+from songs.palette import Palette
 
 class Zerc(Song):
     # NecOS startup sound.
@@ -17,12 +18,14 @@ class Zerc(Song):
     # symmetric in time like the NecOS mark.
     #
     # The NecOS mark is two strokes, a white one and a grey one, crossing in the middle.
-    # The sound has the same two strokes: a bright struck "white" layer (keys and bells
-    # playing the motif) and a soft "grey" layer (pad, bass and air) that blooms under it.
-    # An F root under the motif turns it into F6/9: open and major like a classic startup
-    # chord, and the same harmony that opens Zercone.
+    # The sound has the same two strokes: a struck "white" layer that plays the motif (soft
+    # keys and a round tone in the centre, a pluck and a glassy sine an octave above) and a
+    # soft "grey" layer (atmosphere, bass and air) that blooms under it. An F root under the
+    # motif turns it into F6/9: open and major like a classic startup chord, and the same
+    # harmony that opens Zercone.
     name: ClassVar[str] = "zerc"
     title: ClassVar[str] = "Zerc"
+    key: ClassVar[KeySignature] = KeySignature(-1, False)
 
     MOTIF: ClassVar[Tuple[Tuple[float, str, int], ...]] = (
         (0.0, "C3", 84),
@@ -32,61 +35,47 @@ class Zerc(Song):
         (1.0, "C4", 86),
         (1.5, "D4", 96),
     )
+    # The motif rings until this beat.
     END: ClassVar[float] = 4.0
+    # MIDI channels of the keys, tone, pluck and glass tracks of the white stroke.
+    CHANNELS: ClassVar[Tuple[int, int, int, int]] = (0, 1, 5, 6)
+
+    @staticmethod
+    def stroke(score: Score, start: float, prefix: str = "", channels: Tuple[int, int, int, int] = CHANNELS) -> None:
+        # The white stroke: the motif on every layer, from `start`, in tracks named with the
+        # prefix and on the given channels (so a song can play it among tracks of its own
+        # without two programs sharing a channel).
+        keys = score.part(f"{prefix}Keys", channel=channels[0], program=4)
+        tone = score.part(f"{prefix}Tone", channel=channels[1], program=80)
+        pluck = score.part(f"{prefix}Pluck", channel=channels[2], program=84)
+        glass = score.part(f"{prefix}Glass", channel=channels[3], program=98)
+        for beat, pitch, velocity in Zerc.MOTIF:
+            length = Zerc.END - beat
+            keys.note(start + beat, pitch, length, velocity)
+            tone.note(start + beat, pitch, length, velocity - 4)
+            pluck.note(start + beat, pitch, 0.6, velocity - 6, transpose=12)
+            glass.note(start + beat, pitch, length, velocity - 14, transpose=12)
+
+    @staticmethod
+    def stroke_strips(prefix: str = "") -> Dict[str, Strip]:
+        # The motif sits in the centre on the keys and the round tone; the pluck gives the
+        # strike its bright edge and the glassy sine rings on over the echo.
+        return {
+            f"{prefix}Keys": Strip(Palette.keys(decay=4.5, release=1.4), gain=-6.0, reverb=0.22, delay=0.05),
+            f"{prefix}Tone": Strip(Palette.tone(decay=3.5, release=1.4), gain=-5.0, reverb=0.25),
+            f"{prefix}Pluck": Strip(Palette.pluck(decay=1.0, release=0.6), gain=-2.0, pan=-0.15, reverb=0.35, delay=0.12),
+            f"{prefix}Glass": Strip(Palette.shimmer(decay=3.0, release=1.4), gain=-8.0, pan=0.15, reverb=0.45, delay=0.18),
+        }
 
     def compose(self) -> MIDIFile:
-        midi = MIDIFile(title=self.title, tempos=[Tempo(0, 120.0)], key_signature=KeySignature(-1, False))
-        score = Score(midi)
-
-        keys = score.part("Keys", channel=0, program=4)
-        bells = score.part("Bells", channel=1, program=8)
-        for beat, pitch, velocity in Zerc.MOTIF:
-            keys.note(beat, pitch, Zerc.END - beat, velocity)
-            bells.note(beat, keys.pitch(pitch) + 12, Zerc.END - beat, velocity - 12)
-
-        pad = score.part("Pad", channel=2, program=89)
-        pad.chord(0.0, ("F2", "C3", "F3", "A3"), 5.0, 72)
-
+        score = self.score()
+        Zerc.stroke(score, 0.0)
+        score.part("Pad", channel=2, program=89).chord(0.0, ("F2", "C3", "F3", "A3"), 5.0, 72)
         bass = score.part("Bass", channel=3, program=38)
         bass.note(0.0, "F1", 4.5, 100)
         bass.note(0.0, "F2", 4.5, 64)
-
-        air = score.part("Air", channel=4, program=88)
-        air.chord(1.5, ("A5", "D6"), 3.0, 60)
-        return midi
-
-    @staticmethod
-    def keys() -> FM:
-        return FM(
-            ratio=1.0, index=2.6, index_decay=1.2, index_floor=0.45,
-            amplitude=Envelope(0.003, 5.0, 0.0, 1.4),
-            tine_ratio=14.0, tine_index=1.5, tine_decay=0.07, tine_level=0.2,
-            detune=3.0, tracking=0.4,
-        )
-
-    @staticmethod
-    def bells() -> Additive:
-        return Additive(
-            (
-                Partial(1.0, 1.0, 5.0),
-                Partial(2.0, 0.45, 3.2),
-                Partial(3.0, 0.22, 2.0),
-                Partial(4.16, 0.12, 1.2),
-                Partial(5.43, 0.07, 0.8),
-                Partial(6.79, 0.04, 0.5),
-            ),
-            attack=0.0015, release=1.6, tracking=0.5, brightness=0.8, detune=4.0, width=0.8,
-        )
-
-    @staticmethod
-    def pad() -> Analog:
-        return Analog(
-            "saw", voices=7, detune=16.0, width=0.9,
-            amplitude=Envelope(0.9, 2.5, 0.8, 1.8, curve=1.5),
-            cutoff=1100.0, keytrack=0.3,
-            contour=Envelope(1.6, 3.0, 0.5, 1.8), amount=1.4, velocity_amount=0.3,
-            poles=2, drift=2.0, seed=2,
-        )
+        score.part("Air", channel=4, program=88).chord(1.5, ("A5", "D6"), 3.0, 60)
+        return score.midi
 
     @staticmethod
     def bass() -> Analog:
@@ -97,26 +86,18 @@ class Zerc(Song):
         )
 
     def strips(self) -> Dict[str, Strip]:
-        keys, bells, pad, bass = Zerc.keys(), Zerc.bells(), Zerc.pad(), Zerc.bass()
-        air = Analog(
-            "triangle", voices=3, detune=6.0, width=1.0,
-            amplitude=Envelope(1.0, 2.0, 0.8, 2.0, curve=1.5),
-            cutoff=7000.0, keytrack=0.0, vibrato_rate=4.5, vibrato_depth=5.0, vibrato_delay=0.5, seed=5,
-        )
         return {
-            "Keys": Strip(keys, gain=-3.0, reverb=0.22, delay=0.05),
-            "Bells": Strip(bells, gain=-6.0, pan=0.1, reverb=0.45, delay=0.18),
-            "Pad": Strip(pad, gain=-12.0, reverb=0.4, highpass=90.0),
-            "Bass": Strip(bass, gain=-10.0, reverb=0.04, drive=1.2),
-            "Air": Strip(air, gain=-11.0, pan=-0.1, reverb=0.7),
+            **Zerc.stroke_strips(),
+            "Pad": Strip(Palette.atmosphere(), gain=-12.0, reverb=0.4, highpass=90.0),
+            "Bass": Strip(Zerc.bass(), gain=-10.0, reverb=0.04, drive=1.2),
+            "Air": Strip(Palette.air(), gain=-11.0, pan=-0.1, reverb=0.7),
         }
 
     def master(self) -> Master:
         return Master(
-            reverb=Reverb(decay=2.8, damping=0.4, predelay=0.025, buildup=0.04, early=0.3, seed=11),
-            delay=Delay(time=0.375, feedback=0.35, repeats=5, lowcut=400.0, highcut=6000.0),
+            reverb=Palette.hall(2.8, seed=11),
+            delay=Palette.echo(feedback=0.35, repeats=5),
             loudness=-16.0,
-            limiter=Limiter(ceiling=-1.0),
             tail=3.0,
             fade=1.2,
         )

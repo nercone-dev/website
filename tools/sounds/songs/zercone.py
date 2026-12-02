@@ -1,12 +1,15 @@
 from __future__ import annotations
 
-from typing import ClassVar, Dict, List, Sequence, Tuple
+from typing import ClassVar, Dict, List, Tuple
 
-from dsp import Additive, Analog, Clap, DrumKit, Envelope, Kick, Metal, Partial, Snare, Sweep, Tom
-from effects import Delay, Limiter, Reverb
-from midi import KeySignature, MIDIFile, Tempo
-from mixer import Strip, Ducking, Master
-from score import Part, Score, Song
+from engine.drums import Kick, Snare
+from engine.dsp import Envelope
+from engine.instruments import Analog, Sweep
+from engine.midi import Controller, MIDIFile, Percussion
+from engine.mixer import Ducking, Master, Strip
+from engine.score import Part, Song
+from songs.groove import Groove, Hit
+from songs.palette import Palette
 from songs.zerc import Zerc
 
 Melody = Tuple[Tuple[float, str, float], ...]
@@ -14,7 +17,9 @@ Melody = Tuple[Tuple[float, str, float], ...]
 class Zercone(Song):
     # The Zerc motif grown into a piece. The three melody loops and the counter-line are the
     # ones from the original GarageBand project, note for note (C4 = middle C); harmony,
-    # bass, drums, the arrangement and the ending were added here.
+    # bass, drums, the arrangement and the ending were added here. It is voiced with the
+    # shared Palette, like Zerc and the user-interface sounds: a saw ensemble lead, soft
+    # keys, a pluck an octave above the lead, the haze counter-line, pad and synth bass.
     name: ClassVar[str] = "zercone"
     title: ClassVar[str] = "Zercone"
 
@@ -58,32 +63,27 @@ class Zercone(Song):
         ("G1", ("F3", "G3", "C4", "D4")),
     )
 
-    # Arrangement, in 8-bar sections starting at these bars.
     BARS: ClassVar[int] = 88
-    # General MIDI percussion keys, and the key the riser is played on.
-    KICK: ClassVar[int] = 36
-    SNARE: ClassVar[int] = 38
-    CLAP: ClassVar[int] = 39
-    HAT: ClassVar[int] = 42
-    OPEN_HAT: ClassVar[int] = 46
-    CRASH: ClassVar[int] = 49
-    LOW_TOM: ClassVar[int] = 45
-    HIGH_TOM: ClassVar[int] = 48
+    # Bars where each section starts, and the bars with light and full drums.
+    SECTIONS: ClassVar[Tuple[int, ...]] = (17, 25, 33, 41, 49, 57, 65, 73, 81)
+    LIGHT: ClassVar[Tuple[Tuple[int, int], ...]] = ((17, 24), (65, 72))
+    FULL: ClassVar[Tuple[Tuple[int, int], ...]] = ((33, 64), (73, 80))
+    # The key the riser is played on.
     SWEEP: ClassVar[int] = 60
 
     @staticmethod
-    def beat(bar: int) -> float:
-        return (bar - 1) * 4.0
+    def within(bar: int, ranges: Tuple[Tuple[int, int], ...]) -> bool:
+        return any(first <= bar <= last for first, last in ranges)
 
     @staticmethod
     def melody(part: Part, bar: int, melody: Melody, velocity: int, transpose: int = 0) -> None:
         # The original notes all have velocity 98; shape them a little: the first note of each
         # bar leans in, off-beat eighths fall back, long notes sing.
-        start = Zercone.beat(bar)
+        start = Zercone.bar(bar)
         for offset, pitch, length in melody:
             accent = 6 if offset % 4 == 0 else (-8 if offset % 1 else 0)
             accent += 4 if length >= 2 else 0
-            part.note(start + offset, Part.pitch(pitch) + transpose, length, max(1, min(127, velocity + accent)))
+            part.note(start + offset, pitch, length, max(1, min(127, velocity + accent)), transpose)
 
     @staticmethod
     def progression(bar: int, slow: bool) -> Tuple[str, Tuple[str, ...]]:
@@ -93,18 +93,15 @@ class Zercone(Song):
         return Zercone.CHORDS[(bar - 1) % 8]
 
     def compose(self) -> MIDIFile:
-        midi = MIDIFile(title=self.title, tempos=[Tempo(0, 120.0)], key_signature=KeySignature(0, False))
-        score = Score(midi)
-        lead = score.part("Lead", channel=0, program=80)
-        keys = score.part("Electric Piano", channel=1, program=4)
-        harp = score.part("Harp", channel=2, program=46)
+        score = self.score()
+        lead = score.part("Lead", channel=0, program=81)
+        keys = score.part("Keys", channel=1, program=4)
+        sparkle = score.part("Sparkle", channel=2, program=84)
         haze = score.part("Haze", channel=3, program=91)
         pad = score.part("Pad", channel=4, program=89)
         bass = score.part("Bass", channel=5, program=38)
-        drums = score.part("Drums", channel=9)
+        drums = score.part("Drums", channel=Percussion.CHANNEL)
         effects = score.part("Effects", channel=6, program=122)
-        ending_keys = score.part("Ending Keys", channel=7, program=4)
-        ending_bells = score.part("Ending Bells", channel=8, program=8)
 
         # Lead: intro, verse, then the main loop; the verse returns as the outro.
         Zercone.melody(lead, 1, Zercone.INTRO, 86)
@@ -113,19 +110,20 @@ class Zercone(Song):
             Zercone.melody(lead, bar, Zercone.MAIN, 94 if bar < 73 else 100)
         Zercone.melody(lead, 81, Zercone.VERSE, 84)
 
-        # Electric piano: doubles the main loop against the verse (as in the original), then
-        # turns into syncopated chord comping in the second half.
+        # Keys: double the main loop against the verse (as in the original), then turn into
+        # syncopated chord comping in the second half.
         for bar in (9, 17):
             Zercone.melody(keys, bar, Zercone.MAIN, 74)
         for bar in list(range(41, 65)) + list(range(73, 81)):
             _, voicing = Zercone.progression(bar, False)
-            start = Zercone.beat(bar)
+            start = Zercone.bar(bar)
             for offset, length, velocity in ((0.0, 1.4, 80), (1.5, 0.9, 66), (3.0, 0.45, 70), (3.5, 0.45, 62)):
                 keys.chord(start + offset, voicing, length, velocity, strum=0.012)
 
-        # Harp: the main loop an octave up, a bell-like halo over the lead.
+        # Sparkle: the main loop an octave up, plucked, over the lead where the harp of the
+        # first version played (that harp was too quiet to hear).
         for bar in (49, 57, 73):
-            Zercone.melody(harp, bar, Zercone.MAIN, 70, transpose=12)
+            Zercone.melody(sparkle, bar, Zercone.MAIN, 74, transpose=12)
 
         # Haze counter-line from bar 57 to the end.
         for bar in range(57, 89, 8):
@@ -137,121 +135,90 @@ class Zercone(Song):
             if slow and bar % 2 == 0:
                 continue
             root, voicing = Zercone.progression(bar, slow)
-            start = Zercone.beat(bar)
+            start = Zercone.bar(bar)
             length = 8.0 if slow else 4.0
             pad.chord(start, voicing, length, 70 if bar < 73 else 76)
-            drummed = 17 <= bar <= 24 or 33 <= bar <= 80
             if bar < 9:
                 continue
-            if drummed:
+            if Zercone.within(bar, Zercone.LIGHT + Zercone.FULL):
                 for offset, size, velocity, octave in ((0.0, 1.5, 104, 0), (1.5, 0.5, 84, 0), (2.0, 1.0, 96, 0), (3.0, 0.5, 80, 12), (3.5, 0.5, 86, 0)):
-                    bass.note(start + offset, Part.pitch(root) + octave, size - 0.05, velocity)
+                    bass.note(start + offset, root, size - 0.05, velocity, transpose=octave)
             else:
                 bass.note(start, root, 3.95, 92 if bar < 81 else 80)
-        pad.ramp(11, 0.0, 16.0, 40, 110, step=0.25)
-        pad.ramp(11, Zercone.beat(81), Zercone.beat(89), 110, 70, step=0.25)
+        pad.ramp(Controller.EXPRESSION, 0.0, 16.0, 40, 110, step=0.25)
+        pad.ramp(Controller.EXPRESSION, Zercone.bar(81), Zercone.bar(89), 110, 70, step=0.25)
 
         self.drums(drums)
 
         # Risers into the full sections.
         for bar in (31, 71):
-            effects.note(Zercone.beat(bar), Zercone.SWEEP, 8.0, 100)
+            effects.note(Zercone.bar(bar), Zercone.SWEEP, 8.0, 100)
 
         # Ending: the Zerc startup chord, as the last thing the song says.
-        end = Zercone.beat(Zercone.BARS + 1)
-        for beat, pitch, velocity in Zerc.MOTIF:
-            ending_keys.note(end + beat, pitch, Zerc.END - beat, velocity)
-            ending_bells.note(end + beat, Part.pitch(pitch) + 12, Zerc.END - beat, velocity - 12)
+        end = Zercone.bar(Zercone.BARS + 1)
+        # Channels 0-6 and 9 (drums) are taken by the song.
+        Zerc.stroke(score, end, "Ending ", channels=(7, 8, 10, 11))
         pad.chord(end, ("F2", "C3", "F3", "A3"), 5.0, 72)
         bass.note(end, "F1", 4.5, 96)
-        return midi
+        return score.midi
 
     def drums(self, part: Part) -> None:
-        light = set(range(17, 25)) | set(range(65, 73))
-        full = set(range(33, 65)) | set(range(73, 81))
         for bar in range(1, Zercone.BARS + 1):
-            if bar not in light and bar not in full:
+            light = Zercone.within(bar, Zercone.LIGHT)
+            full = Zercone.within(bar, Zercone.FULL)
+            if not light and not full:
                 continue
-            start = Zercone.beat(bar)
-            hits: List[Tuple[float, int, int]] = []
-            section_start = bar in (17, 33, 41, 49, 57, 65, 73)
-            section_end = (bar + 1) in (25, 33, 41, 49, 57, 65, 73, 81)
-            if section_start:
-                hits.append((0.0, Zercone.CRASH, 96))
-            if bar in light:
-                hits += [(0.0, Zercone.KICK, 100), (2.5, Zercone.KICK, 80), (1.0, Zercone.CLAP, 70), (3.0, Zercone.CLAP, 74)]
-                hits += [(eighth * 0.5, Zercone.HAT, 52 if eighth % 2 else 66) for eighth in range(8)]
+            hits: List[Hit] = []
+            if bar in Zercone.SECTIONS:
+                hits.append((0.0, Groove.CRASH, 96))
+            if light:
+                hits += [(0.0, Groove.KICK, 100), (2.5, Groove.KICK, 80), (1.0, Groove.CLAP, 70), (3.0, Groove.CLAP, 74)]
+                hits += Groove.eighths(Groove.HAT, 66, 52)
             else:
-                hits += [(0.0, Zercone.KICK, 108), (1.5, Zercone.KICK, 86), (2.0, Zercone.KICK, 100), (1.0, Zercone.SNARE, 104), (3.0, Zercone.SNARE, 108), (1.0, Zercone.CLAP, 64), (3.0, Zercone.CLAP, 68)]
+                hits += [(0.0, Groove.KICK, 108), (1.5, Groove.KICK, 86), (2.0, Groove.KICK, 100), (1.0, Groove.SNARE, 104), (3.0, Groove.SNARE, 108), (1.0, Groove.CLAP, 64), (3.0, Groove.CLAP, 68)]
                 for sixteenth in range(16):
                     if sixteenth == 14 and bar % 2 == 0:
-                        hits.append((3.5, Zercone.OPEN_HAT, 70))
+                        hits.append((3.5, Groove.OPEN_HAT, 70))
                     elif sixteenth % 2 == 0 or sixteenth in (7, 15):
-                        hits.append((sixteenth * 0.25, Zercone.HAT, 76 if sixteenth % 4 == 0 else (60 if sixteenth % 2 == 0 else 44)))
-            if section_end:
-                hits = [hit for hit in hits if hit[0] < 2.0]
-                fill: Sequence[Tuple[float, int, int]] = [
-                    (2.0, Zercone.SNARE, 70), (2.25, Zercone.SNARE, 76), (2.5, Zercone.HIGH_TOM, 86), (2.75, Zercone.HIGH_TOM, 84),
-                    (3.0, Zercone.LOW_TOM, 92), (3.25, Zercone.LOW_TOM, 90), (3.5, Zercone.SNARE, 100), (3.75, Zercone.SNARE, 110),
-                ] if bar in full else [(2.0, Zercone.KICK, 84), (3.0, Zercone.CLAP, 80), (3.5, Zercone.CLAP, 88), (3.75, Zercone.CLAP, 96)]
-                hits += list(fill)
-            for offset, pitch, velocity in hits:
-                part.note(start + offset, pitch, 0.25, velocity)
+                        hits.append((sixteenth * 0.25, Groove.HAT, 76 if sixteenth % 4 == 0 else (60 if sixteenth % 2 == 0 else 44)))
+            if bar + 1 in Zercone.SECTIONS:
+                hits = Groove.before(hits, 2.0)
+                if full:
+                    hits += Groove.FILL
+                else:
+                    hits += [(2.0, Groove.KICK, 84), (3.0, Groove.CLAP, 80), (3.5, Groove.CLAP, 88), (3.75, Groove.CLAP, 96)]
+            Groove.write(part, Zercone.bar(bar), hits)
 
     def strips(self) -> Dict[str, Strip]:
-        lead = Analog(
-            "square", voices=2, detune=6.0, width=0.5,
-            amplitude=Envelope(0.003, 0.9, 0.45, 0.28),
-            cutoff=1500.0, keytrack=0.7,
-            contour=Envelope(0.002, 0.45, 0.2, 0.25), amount=2.0, velocity_amount=0.6,
-            poles=2, resonance=0.25, sub=0.15, drift=1.5, seed=21,
-        )
-        harp = Additive(
-            tuple(Partial(float(k), 0.8 / k ** 1.3, 2.6 / k ** 0.6) for k in range(1, 9)),
-            attack=0.002, release=0.5, tracking=0.6, brightness=1.0, detune=3.0, width=0.7, hammer=0.25, seed=22,
-        )
         haze = Analog(
             "saw", voices=5, detune=10.0, width=0.8,
             amplitude=Envelope(0.35, 1.5, 0.85, 0.9, curve=1.3),
             cutoff=1400.0, keytrack=0.5, contour=Envelope(0.6, 2.0, 0.6, 0.9), amount=0.8, velocity_amount=0.4,
-            poles=2, vibrato_rate=5.2, vibrato_depth=9.0, vibrato_delay=0.6, drift=2.0, seed=23,
+            poles=2, vibrato_rate=5.2, vibrato_depth=6.0, vibrato_delay=0.6, drift=2.0, seed=23,
         )
-        bass = Analog(
-            "saw", voices=1,
-            amplitude=Envelope(0.004, 0.7, 0.55, 0.08),
-            cutoff=220.0, keytrack=0.6, contour=Envelope(0.002, 0.25, 0.0, 0.1), amount=1.6,
-            poles=4, sub=0.6, seed=24,
+        drums = Palette.kit(
+            Kick(start=150.0, end=47.0, sweep=0.032, decay=0.42, click=0.3, drive=1.6),
+            Snare(tone=190.0, tone_decay=0.12, noise_decay=0.2, snap=0.75),
+            low_tom=105.0, high_tom=150.0,
         )
-        drums = DrumKit({
-            Zercone.KICK: Kick(start=150.0, end=47.0, sweep=0.032, decay=0.42, click=0.3, drive=1.6),
-            Zercone.SNARE: Snare(tone=190.0, tone_decay=0.12, noise_decay=0.2, snap=0.75),
-            Zercone.CLAP: Clap(),
-            Zercone.HAT: Metal(decay=0.055, highpass=7500.0, noise=0.6),
-            Zercone.OPEN_HAT: Metal(decay=0.32, highpass=7000.0, noise=0.6),
-            Zercone.CRASH: Metal(decay=2.2, highpass=4500.0, noise=0.9, tone=1.3),
-            Zercone.LOW_TOM: Tom(frequency=105.0, decay=0.45),
-            Zercone.HIGH_TOM: Tom(frequency=150.0, decay=0.38),
-        })
         return {
-            "Lead": Strip(lead, gain=-1.0, pan=0.0, reverb=0.18, delay=0.16),
-            "Electric Piano": Strip(Zerc.keys(), gain=-9.0, pan=-0.25, reverb=0.2, duck=0.15),
-            "Harp": Strip(harp, gain=-12.0, pan=0.3, reverb=0.35, delay=0.2),
-            "Haze": Strip(haze, gain=-11.0, pan=-0.15, reverb=0.4, duck=0.2),
-            "Pad": Strip(Zerc.pad(), gain=-15.0, reverb=0.35, duck=0.35, highpass=120.0),
-            "Bass": Strip(bass, gain=-8.0, reverb=0.02, duck=0.25, drive=1.3),
-            "Drums": Strip(drums, gain=-5.0, reverb=0.08),
+            "Lead": Strip(Palette.lead(), gain=-6.0, reverb=0.18, delay=0.16),
+            "Keys": Strip(Palette.keys(decay=1.8, release=0.35), gain=-6.0, pan=-0.25, reverb=0.2, duck=0.15),
+            "Sparkle": Strip(Palette.pluck(decay=0.5), gain=-3.0, pan=0.3, reverb=0.3, delay=0.2),
+            "Haze": Strip(haze, gain=-9.0, pan=-0.15, reverb=0.4, duck=0.2),
+            "Pad": Strip(Palette.atmosphere(), gain=-13.0, reverb=0.35, duck=0.35, highpass=120.0),
+            "Bass": Strip(Palette.synth_bass(seed=24), gain=-8.0, reverb=0.02, duck=0.25, drive=1.3),
+            "Drums": Strip(drums, gain=-3.0, reverb=0.08),
             "Effects": Strip(Sweep(low=250.0, high=9000.0), gain=-12.0, reverb=0.5),
-            "Ending Keys": Strip(Zerc.keys(), gain=-3.0, reverb=0.25, delay=0.05),
-            "Ending Bells": Strip(Zerc.bells(), gain=-6.0, pan=0.1, reverb=0.45, delay=0.18),
+            **Zerc.stroke_strips("Ending "),
         }
 
     def master(self) -> Master:
         return Master(
-            reverb=Reverb(decay=2.4, damping=0.42, predelay=0.022, buildup=0.03, early=0.3, seed=12),
-            delay=Delay(time=0.375, feedback=0.38, repeats=6, lowcut=400.0, highcut=5500.0),
-            ducking=Ducking("Drums", (Zercone.KICK,), attack=0.005, release=0.25),
+            reverb=Palette.hall(2.4, seed=12),
+            delay=Palette.echo(feedback=0.38, repeats=6),
+            ducking=Ducking("Drums", (Groove.KICK,), attack=0.005, release=0.25),
             loudness=-16.0,
-            limiter=Limiter(ceiling=-1.0),
             tail=3.5,
             fade=1.5,
         )

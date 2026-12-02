@@ -2,19 +2,24 @@ from __future__ import annotations
 
 from typing import ClassVar, Dict, List, Tuple
 
-from dsp import Analog, Clap, DrumKit, Envelope, Kick, Metal, Snare, Sweep, Tom
-from effects import Delay, Limiter, Reverb
-from midi import KeySignature, MIDIFile, Tempo
-from mixer import Strip, Ducking, Master
-from score import Part, Score, Song
-from songs.zerc import Zerc
+from engine.drums import Kick, Snare
+from engine.dsp import Envelope
+from engine.instruments import Analog, Sweep
+from engine.midi import KeySignature, MIDIFile, Percussion
+from engine.mixer import Ducking, Master, Strip
+from engine.score import Part, Song
+from songs.groove import Groove, Hit
+from songs.palette import Palette
 
 class Mirai(Song):
     # "Mirai" (future). The GarageBand version was assembled from Apple Loops; this one keeps
     # its tempo (128 BPM), key (A minor), four-bar harmony (Fmaj7 Fmaj7 Am7 Cmaj7) and section
-    # layout, and replaces every loop with parts written here.
+    # layout, and replaces every loop with parts written here, voiced with the shared Palette
+    # (a plucked arpeggio, a glassy sine instead of bells, the synth bass and the kit).
     name: ClassVar[str] = "mirai"
     title: ClassVar[str] = "Mirai"
+    tempo: ClassVar[float] = 128.0
+    key: ClassVar[KeySignature] = KeySignature(0, True)
 
     BARS: ClassVar[int] = 80
     # (bass root, pad voicing, arpeggio tones low to high)
@@ -45,20 +50,8 @@ class Mirai(Song):
         (56, "A4", 1), (57, "C5", 1), (58, "B4", 1), (59, "G4", 1),
         (60, "A4", 4),
     )
-    # General MIDI percussion keys, and the key the riser is played on.
-    KICK: ClassVar[int] = 36
-    SNARE: ClassVar[int] = 38
-    CLAP: ClassVar[int] = 39
-    HAT: ClassVar[int] = 42
-    OPEN_HAT: ClassVar[int] = 46
-    CRASH: ClassVar[int] = 49
-    LOW_TOM: ClassVar[int] = 45
-    HIGH_TOM: ClassVar[int] = 48
+    # The key the riser is played on.
     SWEEP: ClassVar[int] = 60
-
-    @staticmethod
-    def beat(bar: int) -> float:
-        return (bar - 1) * 4.0
 
     @staticmethod
     def chord(bar: int) -> Tuple[str, Tuple[str, ...], Tuple[str, ...]]:
@@ -69,19 +62,18 @@ class Mirai(Song):
         return any(first <= bar <= last for first, last in ranges)
 
     def compose(self) -> MIDIFile:
-        midi = MIDIFile(title=self.title, tempos=[Tempo(0, 128.0)], key_signature=KeySignature(0, True))
-        score = Score(midi)
+        score = self.score()
         pad = score.part("Chords", channel=0, program=90)
         bass = score.part("Bass", channel=1, program=38)
-        arpeggio = score.part("Arpeggio", channel=2, program=80)
+        arpeggio = score.part("Arpeggio", channel=2, program=84)
         lead = score.part("Lead", channel=3, program=81)
-        bells = score.part("Bells", channel=4, program=8)
-        drums = score.part("Drums", channel=9)
+        glass = score.part("Glass", channel=4, program=98)
+        drums = score.part("Drums", channel=Percussion.CHANNEL)
         effects = score.part("Effects", channel=5, program=122)
 
         for bar in range(1, Mirai.BARS + 1):
             root, voicing, tones = Mirai.chord(bar)
-            start = Mirai.beat(bar)
+            start = Mirai.bar(bar)
             # Chords: a held voicing; velocity (and with it the filter) rises through the intro
             # and falls through the outro.
             if bar <= 8:
@@ -96,9 +88,9 @@ class Mirai(Song):
             if Mirai.within(bar, (17, 40), (57, 72)):
                 for eighth in range(8):
                     octave = 12 if eighth in (3, 7) else 0
-                    bass.note(start + eighth * 0.5, Part.pitch(root) + 12 + octave, 0.42, 100 if eighth % 2 == 0 else 82)
+                    bass.note(start + eighth * 0.5, root, 0.42, 100 if eighth % 2 == 0 else 82, transpose=12 + octave)
             elif Mirai.within(bar, (5, 16), (41, 56), (73, 78)):
-                bass.note(start, Part.pitch(root) + 12, 3.9, 88)
+                bass.note(start, root, 3.9, 88, transpose=12)
 
             # Arpeggio in sixteenths.
             if Mirai.within(bar, (17, 32), (65, 72)):
@@ -106,28 +98,28 @@ class Mirai(Song):
                     accent = 92 if sixteenth % 4 == 0 else (72 if sixteenth % 2 == 0 else 60)
                     arpeggio.note(start + sixteenth * 0.25, tones[index], 0.22, accent)
 
-            # Bells: a slow dotted pattern over the upper chord tones in the middle sections.
+            # Glass: a slow dotted pattern over the upper chord tones in the middle sections.
             if Mirai.within(bar, (33, 48)):
                 for offset, index, velocity in ((0.0, 4, 78), (1.5, 3, 66), (3.0, 2, 70)):
-                    bells.note(start + offset, Part.pitch(tones[index]) + 12, 1.5, velocity)
+                    glass.note(start + offset, tones[index], 1.5, velocity, transpose=12)
 
         for offset, pitch, length in Mirai.MELODY:
-            beat = Mirai.beat(49) + offset
+            beat = Mirai.bar(49) + offset
             accent = 8 if offset % 4 == 0 else (-6 if offset % 1 else 0)
             lead.note(beat, pitch, length, 96 + accent)
 
         self.drums(drums)
 
         for bar in (15, 47, 55):
-            effects.note(Mirai.beat(bar), Mirai.SWEEP, 8.0, 100)
+            effects.note(Mirai.bar(bar), Mirai.SWEEP, 8.0, 100)
 
         # Ending: resolve to A minor (add 9) and let it ring.
-        end = Mirai.beat(Mirai.BARS + 1)
+        end = Mirai.bar(Mirai.BARS + 1)
         pad.chord(end, ("A3", "C4", "E4", "B4"), 6.0, 70)
         bass.note(end, "A2", 6.0, 80)
         for offset, pitch, velocity in ((0.0, "A5", 70), (0.5, "B5", 62), (1.0, "C6", 66), (1.5, "E6", 72)):
-            bells.note(end + offset, pitch, 4.0, velocity)
-        return midi
+            glass.note(end + offset, pitch, 4.0, velocity)
+        return score.midi
 
     def drums(self, part: Part) -> None:
         starts = (9, 17, 33, 57)
@@ -137,34 +129,28 @@ class Mirai(Song):
             full = Mirai.within(bar, (17, 40), (57, 64))
             if not light and not full:
                 continue
-            start = Mirai.beat(bar)
-            hits: List[Tuple[float, int, int]] = []
+            hits: List[Hit] = []
             if bar in starts:
-                hits.append((0.0, Mirai.CRASH, 100))
+                hits.append((0.0, Groove.CRASH, 100))
             if full:
-                hits += [(0.0, Mirai.KICK, 110), (1.5, Mirai.KICK, 92), (2.5, Mirai.KICK, 100), (1.0, Mirai.SNARE, 108), (3.0, Mirai.SNARE, 112), (1.0, Mirai.CLAP, 70), (3.0, Mirai.CLAP, 74)]
+                hits += [(0.0, Groove.KICK, 110), (1.5, Groove.KICK, 92), (2.5, Groove.KICK, 100), (1.0, Groove.SNARE, 108), (3.0, Groove.SNARE, 112), (1.0, Groove.CLAP, 70), (3.0, Groove.CLAP, 74)]
                 for sixteenth in range(16):
                     if sixteenth == 14 and bar % 2 == 0:
-                        hits.append((3.5, Mirai.OPEN_HAT, 72))
+                        hits.append((3.5, Groove.OPEN_HAT, 72))
                     elif sixteenth % 2 == 0:
-                        hits.append((sixteenth * 0.25, Mirai.HAT, 80 if sixteenth % 4 == 2 else 62))
+                        hits.append((sixteenth * 0.25, Groove.HAT, 80 if sixteenth % 4 == 2 else 62))
                     elif sixteenth in (5, 13):
-                        hits.append((sixteenth * 0.25, Mirai.HAT, 42))
+                        hits.append((sixteenth * 0.25, Groove.HAT, 42))
             elif bar <= 16:
-                hits += [(0.0, Mirai.KICK, 96), (2.5, Mirai.KICK, 84), (1.0, Mirai.CLAP, 66), (3.0, Mirai.CLAP, 70)]
-                hits += [(eighth * 0.5, Mirai.HAT, 68 if eighth % 2 else 54) for eighth in range(8)]
+                hits += [(0.0, Groove.KICK, 96), (2.5, Groove.KICK, 84), (1.0, Groove.CLAP, 66), (3.0, Groove.CLAP, 70)]
+                hits += Groove.eighths(Groove.HAT, 54, 68)
             else:
                 # Bars 65-72: the beat thins out to hats and claps on the way to the outro.
-                hits += [(1.0, Mirai.CLAP, 60), (3.0, Mirai.CLAP, 64)]
-                hits += [(eighth * 0.5, Mirai.HAT, 60 if eighth % 2 else 46) for eighth in range(8)]
+                hits += [(1.0, Groove.CLAP, 60), (3.0, Groove.CLAP, 64)]
+                hits += Groove.eighths(Groove.HAT, 46, 60)
             if bar in ends:
-                hits = [hit for hit in hits if hit[0] < 2.0]
-                hits += [
-                    (2.0, Mirai.SNARE, 72), (2.25, Mirai.SNARE, 78), (2.5, Mirai.HIGH_TOM, 88), (2.75, Mirai.HIGH_TOM, 86),
-                    (3.0, Mirai.LOW_TOM, 94), (3.25, Mirai.LOW_TOM, 92), (3.5, Mirai.SNARE, 104), (3.75, Mirai.SNARE, 114),
-                ]
-            for offset, pitch, velocity in hits:
-                part.note(start + offset, pitch, 0.25, velocity)
+                hits = Groove.before(hits, 2.0) + list(Groove.FILL)
+            Groove.write(part, Mirai.bar(bar), hits)
 
     def strips(self) -> Dict[str, Strip]:
         pad = Analog(
@@ -173,51 +159,33 @@ class Mirai(Song):
             cutoff=700.0, keytrack=0.3, contour=Envelope(0.25, 1.8, 0.55, 0.6), amount=1.8, velocity_amount=0.9,
             poles=2, drift=3.0, seed=31,
         )
-        bass = Analog(
-            "saw", voices=1,
-            amplitude=Envelope(0.003, 0.5, 0.6, 0.06),
-            cutoff=260.0, keytrack=0.5, contour=Envelope(0.002, 0.18, 0.0, 0.08), amount=1.5,
-            poles=4, sub=0.7, seed=32,
-        )
-        arpeggio = Analog(
-            "square", voices=2, detune=7.0, width=0.6,
-            amplitude=Envelope(0.002, 0.3, 0.0, 0.08),
-            cutoff=1900.0, keytrack=0.5, contour=Envelope(0.001, 0.16, 0.0, 0.08), amount=2.2, velocity_amount=0.7,
-            poles=2, resonance=0.3, seed=33,
-        )
         lead = Analog(
             "saw", voices=3, detune=8.0, width=0.5,
             amplitude=Envelope(0.012, 0.8, 0.8, 0.3),
             cutoff=2200.0, keytrack=0.4, contour=Envelope(0.005, 0.5, 0.35, 0.3), amount=1.2, velocity_amount=0.5,
-            poles=2, vibrato_rate=5.5, vibrato_depth=14.0, vibrato_delay=0.25, drift=1.5, seed=34,
+            poles=2, vibrato_rate=5.5, vibrato_depth=10.0, vibrato_delay=0.25, drift=1.5, seed=34,
         )
-        drums = DrumKit({
-            Mirai.KICK: Kick(start=170.0, end=50.0, sweep=0.03, decay=0.38, click=0.35, drive=1.8),
-            Mirai.SNARE: Snare(tone=200.0, tone_decay=0.11, noise_decay=0.22, snap=0.85),
-            Mirai.CLAP: Clap(),
-            Mirai.HAT: Metal(decay=0.05, highpass=8000.0, noise=0.6),
-            Mirai.OPEN_HAT: Metal(decay=0.3, highpass=7500.0, noise=0.6),
-            Mirai.CRASH: Metal(decay=2.4, highpass=4500.0, noise=0.9, tone=1.3),
-            Mirai.LOW_TOM: Tom(frequency=100.0, decay=0.45),
-            Mirai.HIGH_TOM: Tom(frequency=145.0, decay=0.38),
-        })
+        drums = Palette.kit(
+            Kick(start=170.0, end=50.0, sweep=0.03, decay=0.38, click=0.35, drive=1.8),
+            Snare(tone=200.0, tone_decay=0.11, noise_decay=0.22, snap=0.85),
+            low_tom=100.0, high_tom=145.0,
+        )
         return {
-            "Chords": Strip(pad, gain=-9.0, reverb=0.3, duck=0.45, highpass=110.0),
-            "Bass": Strip(bass, gain=-6.0, reverb=0.02, duck=0.35, drive=1.4),
-            "Arpeggio": Strip(arpeggio, gain=-5.0, pan=0.15, reverb=0.25, delay=0.3, duck=0.2),
+            "Chords": Strip(pad, gain=-12.0, reverb=0.3, duck=0.45, highpass=110.0),
+            "Bass": Strip(Palette.synth_bass(seed=32), gain=-6.0, reverb=0.02, duck=0.35, drive=1.4),
+            "Arpeggio": Strip(Palette.pluck(decay=0.35, release=0.08), gain=0.0, pan=0.15, reverb=0.25, delay=0.3, duck=0.2),
             "Lead": Strip(lead, gain=-3.0, reverb=0.25, delay=0.2),
-            "Bells": Strip(Zerc.bells(), gain=-12.0, pan=-0.2, reverb=0.45, delay=0.2),
-            "Drums": Strip(drums, gain=-4.0, reverb=0.07),
+            "Glass": Strip(Palette.shimmer(decay=2.0, release=0.8), gain=-1.0, pan=-0.2, reverb=0.45, delay=0.25),
+            "Drums": Strip(drums, gain=-3.0, reverb=0.07),
             "Effects": Strip(Sweep(low=250.0, high=10000.0), gain=-12.0, reverb=0.5),
         }
 
     def master(self) -> Master:
         return Master(
-            reverb=Reverb(decay=2.2, damping=0.4, predelay=0.02, buildup=0.03, early=0.3, seed=13),
-            delay=Delay(time=60.0 / 128.0 * 0.75, feedback=0.4, repeats=6, lowcut=400.0, highcut=6000.0),
-            ducking=Ducking("Drums", (Mirai.KICK,), attack=0.005, release=0.22),
+            reverb=Palette.hall(2.2, seed=13),
+            delay=Palette.echo(time=Mirai.seconds(0.75), feedback=0.4, repeats=6),
+            ducking=Ducking("Drums", (Groove.KICK,), attack=0.005, release=0.22),
             loudness=-15.0,
-            limiter=Limiter(ceiling=-1.0),
             tail=3.5,
             fade=1.5,
         )

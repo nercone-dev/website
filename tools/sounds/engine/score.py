@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-from typing import ClassVar, Dict, Iterable, Optional, Sequence, Tuple, Union
+from typing import ClassVar, Dict, Optional, Sequence, Union
 
-from midi import MIDIFile, Pitch, Track
-from mixer import Strip, Master
+from engine.midi import KeySignature, MIDIFile, Pitch, Tempo, Track
+from engine.mixer import Master, Strip
 
 PitchLike = Union[int, str]
 
@@ -21,19 +21,14 @@ class Part:
     def pitch(value: PitchLike) -> int:
         return Pitch.parse(value) if isinstance(value, str) else value
 
-    def note(self, beat: float, pitch: PitchLike, length: float, velocity: int = 96) -> None:
+    def note(self, beat: float, pitch: PitchLike, length: float, velocity: int = 96, transpose: int = 0) -> None:
         start = self.ticks(beat)
-        self.track.add(start, self.ticks(beat + length) - start, Part.pitch(pitch), velocity)
+        self.track.add(start, self.ticks(beat + length) - start, Part.pitch(pitch) + transpose, velocity)
 
-    def chord(self, beat: float, pitches: Sequence[PitchLike], length: float, velocity: int = 96, strum: float = 0.0) -> None:
+    def chord(self, beat: float, pitches: Sequence[PitchLike], length: float, velocity: int = 96, strum: float = 0.0, transpose: int = 0) -> None:
         for index, pitch in enumerate(pitches):
             offset = index * strum
-            self.note(beat + offset, pitch, length - offset, velocity)
-
-    def phrase(self, beat: float, notes: Iterable[Tuple[float, PitchLike, float, int]], transpose: int = 0) -> None:
-        # notes: (beat offset, pitch, length, velocity) relative to the phrase start.
-        for offset, pitch, length, velocity in notes:
-            self.note(beat + offset, Part.pitch(pitch) + transpose, length, velocity)
+            self.note(beat + offset, pitch, length - offset, velocity, transpose)
 
     def ramp(self, number: int, start: float, end: float, first: int, last: int, step: float = 0.125) -> None:
         # Controller automation as a dense staircase, so any MIDI player follows the same curve.
@@ -41,9 +36,6 @@ class Part:
         for index in range(count + 1):
             progress = index / count
             self.track.control(self.ticks(start + (end - start) * progress), number, int(round(first + (last - first) * progress)))
-
-    def set(self, beat: float, number: int, value: int) -> None:
-        self.track.control(self.ticks(beat), number, value)
 
 class Score:
     def __init__(self, midi: MIDIFile) -> None:
@@ -61,12 +53,28 @@ class Song:
     # Subdirectory of the output directory, as a relative POSIX path ("" for the top level).
     directory: ClassVar[str] = ""
     rate: ClassVar[int] = 48000
+    # Every song is in 4/4 at one tempo.
+    tempo: ClassVar[float] = 120.0
+    key: ClassVar[KeySignature] = KeySignature()
+    BEATS_PER_BAR: ClassVar[int] = 4
 
     @classmethod
     def path(cls) -> str:
         # Where the song goes, relative to the output directory and without a suffix; also
         # the name it is selected by on the command line.
         return f"{cls.directory}/{cls.name}" if cls.directory else cls.name
+
+    @classmethod
+    def seconds(cls, beats: float) -> float:
+        return beats * 60.0 / cls.tempo
+
+    @classmethod
+    def bar(cls, number: int) -> float:
+        # The first beat of a bar, counting bars from 1 as scores do.
+        return (number - 1) * float(cls.BEATS_PER_BAR)
+
+    def score(self) -> Score:
+        return Score(MIDIFile(title=self.title, tempos=[Tempo(0, self.tempo)], key_signature=self.key))
 
     def compose(self) -> MIDIFile:
         raise NotImplementedError()

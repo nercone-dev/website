@@ -2,12 +2,11 @@ from __future__ import annotations
 
 from typing import ClassVar, Dict, Tuple
 
-from effects import Limiter
-from midi import MIDIFile
-from dsp import DrumKit
-from mixer import Ducking, Master, Strip
-from score import Part
+from engine.midi import MIDIFile, Percussion
+from engine.drums import DrumKit
+from engine.mixer import Ducking, Master, Strip
 from songs.interface import Interface
+from songs.palette import Palette
 from songs.zerc import Zerc
 
 class Ringtone(Interface):
@@ -39,32 +38,31 @@ class Ringtone(Interface):
     END: ClassVar[float] = 3.0
     LOOP: ClassVar[float] = 16.0
     # (beat, General MIDI key, velocity) of the beat in every bar.
-    KICK: ClassVar[int] = 36
-    CLAP: ClassVar[int] = 39
-    HAT: ClassVar[int] = 42
+    KICK: ClassVar[int] = Percussion.BASS_DRUM
+    CLAP: ClassVar[int] = Percussion.HAND_CLAP
+    HAT: ClassVar[int] = Percussion.CLOSED_HI_HAT
     BEAT: ClassVar[Tuple[Tuple[float, int, int], ...]] = (
         (0.0, KICK, 92), (2.0, KICK, 84), (1.0, CLAP, 64), (3.0, CLAP, 68),
         (0.5, HAT, 44), (1.5, HAT, 48), (2.5, HAT, 44), (3.5, HAT, 50),
     )
 
     def compose(self) -> MIDIFile:
-        midi, score = self.score()
+        score = self.score()
         tone = score.part("Tone", channel=0, program=80)
         pluck = score.part("Pluck", channel=5, program=84)
         shimmer = score.part("Shimmer", channel=1, program=81)
         whistle = score.part("Whistle", channel=2, program=78)
         pad = score.part("Pad", channel=3, program=89)
         bass = score.part("Bass", channel=4, program=33)
-        drums = score.part("Drums", channel=9)
+        drums = score.part("Drums", channel=Percussion.CHANNEL)
         for bar, (root, voicing, answer) in enumerate(Ringtone.BARS):
             start = bar * 4.0
             last = bar == len(Ringtone.BARS) - 1
             hold = Ringtone.END if last else Ringtone.HOLD
             for offset, pitch, velocity in Zerc.MOTIF:
-                note = Part.pitch(pitch) + 24
-                tone.note(start + offset, note, hold - offset, velocity + 4)
-                pluck.note(start + offset, note, 0.3, velocity - 4)
-                shimmer.note(start + offset, note + 12, 0.4, velocity - 16)
+                tone.note(start + offset, pitch, hold - offset, velocity + 4, transpose=24)
+                pluck.note(start + offset, pitch, 0.3, velocity - 4, transpose=24)
+                shimmer.note(start + offset, pitch, 0.4, velocity - 16, transpose=36)
             whistle.note(start + 2.0, answer[0], 0.9, 92)
             whistle.note(start + 3.0, answer[1], 0.5 if last else 0.9, 86)
             for beat, key, velocity in Ringtone.BEAT:
@@ -72,25 +70,25 @@ class Ringtone(Interface):
             pad.chord(start, voicing, 3.0 if last else 4.0, 72)
             bass.note(start, root, 2.5, 96)
             bass.note(start + 2.5, root, 1.4, 84)
-        return midi
+        return score.midi
 
     def strips(self) -> Dict[str, Strip]:
         return {
-            "Tone": Strip(Interface.tone(), gain=-3.0, reverb=0.22, delay=0.06),
-            "Pluck": Strip(Interface.pluck(), gain=-5.0, pan=-0.15, reverb=0.25),
-            "Shimmer": Strip(Interface.shimmer(), gain=-10.0, pan=0.25, reverb=0.4, delay=0.2),
-            "Whistle": Strip(Interface.whistle(), gain=-4.0, pan=0.12, reverb=0.3, delay=0.12),
-            "Pad": Strip(Interface.pad(), gain=-13.0, reverb=0.35, highpass=150.0, duck=0.25),
-            "Bass": Strip(Interface.bass(), gain=-13.0, reverb=0.03, duck=0.15),
+            "Tone": Strip(Palette.tone(), gain=-3.0, reverb=0.22, delay=0.06),
+            "Pluck": Strip(Palette.pluck(), gain=-5.0, pan=-0.15, reverb=0.25),
+            "Shimmer": Strip(Palette.shimmer(), gain=-10.0, pan=0.25, reverb=0.4, delay=0.2),
+            "Whistle": Strip(Palette.whistle(), gain=-4.0, pan=0.12, reverb=0.3, delay=0.12),
+            "Pad": Strip(Palette.pad(), gain=-13.0, reverb=0.35, highpass=150.0, duck=0.25),
+            "Bass": Strip(Palette.bass(), gain=-13.0, reverb=0.03, duck=0.15),
             "Drums": Strip(DrumKit({
-                Ringtone.KICK: Interface.kick(),
-                Ringtone.CLAP: Interface.clap(),
-                Ringtone.HAT: Interface.shaker(),
+                Ringtone.KICK: Palette.kick(),
+                Ringtone.CLAP: Palette.clap(),
+                Ringtone.HAT: Palette.shaker(),
             }), gain=-4.0, reverb=0.08, lowpass=9500.0),
         }
 
     def master(self) -> Master:
         return Master(
-            reverb=Interface.room(), delay=Interface.echo(), ducking=Ducking("Drums", pitches=(Ringtone.KICK,)),
-            loudness=-14.0, limiter=Limiter(ceiling=-1.0), tail=4.0, loop=Interface.seconds(Ringtone.LOOP),
+            reverb=Palette.room(), delay=Palette.echo(), ducking=Ducking("Drums", pitches=(Ringtone.KICK,)),
+            loudness=-14.0, tail=4.0, loop=Interface.seconds(Ringtone.LOOP),
         )

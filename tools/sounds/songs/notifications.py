@@ -2,11 +2,11 @@ from __future__ import annotations
 
 from typing import ClassVar, Dict, Sequence, Tuple
 
-from effects import Limiter
-from midi import MIDIFile
-from mixer import Master, Strip
-from score import Part, Score
+from engine.midi import MIDIFile
+from engine.mixer import Master, Strip
+from engine.score import Part, Score
 from songs.interface import Interface
+from songs.palette import Palette
 
 # The notifications rise in urgency in the order information, default and message, warning,
 # caution, alert. Urgency is carried by what research on auditory warnings found people
@@ -27,25 +27,25 @@ class InformationNotification(Interface):
     title: ClassVar[str] = "Information"
 
     def compose(self) -> MIDIFile:
-        midi, score = self.score()
+        score = self.score()
         tone = score.part("Tone", channel=0, program=80)
         tone.note(0.0, "A5", 0.4, 70)
         tone.note(0.25, "D5", 0.6, 66)
         score.part("Shimmer", channel=1, program=81).note(0.25, "D6", 0.4, 56)
         score.part("Bloom", channel=2, program=89).chord(0.0, ("D4", "F4", "A4"), 0.9, 66)
         score.part("Sub", channel=3, program=38).note(0.0, "D3", 0.6, 76)
-        return midi
+        return score.midi
 
     def strips(self) -> Dict[str, Strip]:
         return {
-            "Tone": Strip(Interface.tone(), gain=-2.0, reverb=0.25),
-            "Shimmer": Strip(Interface.shimmer(), gain=-8.0, pan=0.25, reverb=0.4),
-            "Bloom": Strip(Interface.bloom(), gain=-8.0, reverb=0.45, highpass=150.0),
-            "Sub": Strip(Interface.sub(), gain=-4.0, reverb=0.05),
+            "Tone": Strip(Palette.tone(), gain=-2.0, reverb=0.25),
+            "Shimmer": Strip(Palette.shimmer(), gain=-8.0, pan=0.25, reverb=0.4),
+            "Bloom": Strip(Palette.bloom(), gain=-8.0, reverb=0.45, highpass=150.0),
+            "Sub": Strip(Palette.sub(), gain=-4.0, reverb=0.05),
         }
 
     def master(self) -> Master:
-        return Master(reverb=Interface.room(), loudness=-21.5, limiter=Limiter(ceiling=-1.0), tail=2.6, fade=0.8)
+        return Master(reverb=Palette.room(), loudness=-21.5, tail=2.6, fade=0.8)
 
 class DefaultNotification(Interface):
     # The everyday notification: two drop-like round notes, a fourth rising to the tonic (C to
@@ -56,7 +56,7 @@ class DefaultNotification(Interface):
     title: ClassVar[str] = "Notification"
 
     def compose(self) -> MIDIFile:
-        midi, score = self.score()
+        score = self.score()
         tone = score.part("Tone", channel=0, program=80)
         tone.note(0.0, "A4", 0.6, 56)
         tone.note(0.0, "C5", 0.6, 88)
@@ -67,19 +67,19 @@ class DefaultNotification(Interface):
         score.part("Shimmer", channel=2, program=81).note(0.25, "F6", 0.4, 60)
         score.part("Bloom", channel=3, program=89).chord(0.25, ("F4", "A4", "C5"), 1.0, 72)
         score.part("Sub", channel=4, program=38).note(0.25, "F3", 0.6, 80)
-        return midi
+        return score.midi
 
     def strips(self) -> Dict[str, Strip]:
         return {
-            "Tone": Strip(Interface.tone(), gain=-3.0, reverb=0.25, delay=0.2),
-            "Pluck": Strip(Interface.pluck(), gain=-6.0, pan=-0.15, reverb=0.3),
-            "Shimmer": Strip(Interface.shimmer(), gain=-6.0, pan=0.25, reverb=0.4, delay=0.25),
-            "Bloom": Strip(Interface.bloom(), gain=-10.0, reverb=0.45, highpass=150.0),
-            "Sub": Strip(Interface.sub(), gain=-5.0, reverb=0.05),
+            "Tone": Strip(Palette.tone(), gain=-3.0, reverb=0.25, delay=0.2),
+            "Pluck": Strip(Palette.pluck(), gain=-6.0, pan=-0.15, reverb=0.3),
+            "Shimmer": Strip(Palette.shimmer(), gain=-6.0, pan=0.25, reverb=0.4, delay=0.25),
+            "Bloom": Strip(Palette.bloom(), gain=-10.0, reverb=0.45, highpass=150.0),
+            "Sub": Strip(Palette.sub(), gain=-5.0, reverb=0.05),
         }
 
     def master(self) -> Master:
-        return Master(reverb=Interface.room(), delay=Interface.echo(), loudness=-18.7, limiter=Limiter(ceiling=-1.0), tail=2.6, fade=0.8)
+        return Master(reverb=Palette.room(), delay=Palette.echo(), loudness=-18.7, tail=2.6, fade=0.8)
 
 class MessageNotification(Interface):
     # A message from someone: three quick plucks rising through the chord (D F A over F and
@@ -91,7 +91,7 @@ class MessageNotification(Interface):
     NOTES: ClassVar[Tuple[Tuple[float, str, int], ...]] = ((0.0, "D5", 82), (0.1875, "F5", 86), (0.375, "A5", 96))
 
     def compose(self) -> MIDIFile:
-        midi, score = self.score()
+        score = self.score()
         pluck = score.part("Pluck", channel=0, program=84)
         tone = score.part("Tone", channel=1, program=80)
         for beat, pitch, velocity in MessageNotification.NOTES:
@@ -100,19 +100,19 @@ class MessageNotification(Interface):
         score.part("Shimmer", channel=2, program=81).note(0.375, "A6", 0.4, 56)
         score.part("Bloom", channel=3, program=89).chord(0.0, ("F4", "A4", "C5"), 0.9, 64)
         score.part("Sub", channel=4, program=38).note(0.0, "F3", 0.5, 72)
-        return midi
+        return score.midi
 
     def strips(self) -> Dict[str, Strip]:
         return {
-            "Pluck": Strip(Interface.pluck(), gain=-3.0, reverb=0.22),
-            "Tone": Strip(Interface.tone(), gain=-6.0, reverb=0.25, delay=0.12),
-            "Shimmer": Strip(Interface.shimmer(), gain=-8.0, pan=0.25, reverb=0.4, delay=0.25),
-            "Bloom": Strip(Interface.bloom(), gain=-9.0, reverb=0.45, highpass=150.0),
-            "Sub": Strip(Interface.sub(), gain=-3.0, reverb=0.05),
+            "Pluck": Strip(Palette.pluck(), gain=-3.0, reverb=0.22),
+            "Tone": Strip(Palette.tone(), gain=-6.0, reverb=0.25, delay=0.12),
+            "Shimmer": Strip(Palette.shimmer(), gain=-8.0, pan=0.25, reverb=0.4, delay=0.25),
+            "Bloom": Strip(Palette.bloom(), gain=-9.0, reverb=0.45, highpass=150.0),
+            "Sub": Strip(Palette.sub(), gain=-3.0, reverb=0.05),
         }
 
     def master(self) -> Master:
-        return Master(reverb=Interface.room(), delay=Interface.echo(), loudness=-18.6, limiter=Limiter(ceiling=-1.0), tail=2.4, fade=0.8)
+        return Master(reverb=Palette.room(), delay=Palette.echo(), loudness=-18.6, tail=2.4, fade=0.8)
 
 class Pulsed(Interface):
     # Base of the warnings. They are built like the pleasant sounds (the same round tone,
@@ -140,8 +140,8 @@ class Pulsed(Interface):
         for pitch in pitches:
             signal.note(beat, pitch, Pulsed.LENGTH, velocity)
             tone.note(beat, pitch, Pulsed.LENGTH, velocity)
-            halo.note(beat, Part.pitch(pitch) + 12, Pulsed.LENGTH, velocity - 10)
-            body.note(beat, Part.pitch(pitch) - 12, Pulsed.LENGTH, velocity - 10)
+            halo.note(beat, pitch, Pulsed.LENGTH, velocity - 10, transpose=12)
+            body.note(beat, pitch, Pulsed.LENGTH, velocity - 10, transpose=-12)
 
     def parts(self, score: Score) -> Tuple[Part, Part, Part, Part, Part]:
         self.count = 0
@@ -165,29 +165,29 @@ class WarningNotification(Pulsed):
     title: ClassVar[str] = "Warning"
 
     def compose(self) -> MIDIFile:
-        midi, score = self.score()
+        score = self.score()
         parts = self.parts(score)
         for beat, pitch, velocity in ((0.0, "A5", 92), (0.36, "D5", 86), (0.72, "A5", 96)):
             self.pulse(parts, beat, (pitch,), velocity)
         score.part("Bloom", channel=5, program=89).chord(0.0, ("D4", "G4", "A4"), 1.1, 70)
         score.part("Sub", channel=6, program=38).note(0.0, "D3", 0.7, 76)
         score.part("Shimmer", channel=7, program=81).note(0.72, "A6", 0.4, 60)
-        return midi
+        return score.midi
 
     def strips(self) -> Dict[str, Strip]:
         return {
-            "Signal": Strip(Interface.signal(), gain=-9.0, reverb=0.15, delay=0.05),
-            "Tone": Strip(Interface.tone(release=0.2), gain=-2.0, reverb=0.25, delay=0.1),
-            "Halo Left": Strip(Interface.halo(), gain=-6.0, pan=-0.3, reverb=0.3),
-            "Halo Right": Strip(Interface.halo(), gain=-6.0, pan=0.3, reverb=0.3),
-            "Body": Strip(Interface.body(), gain=-10.0, reverb=0.05),
-            "Bloom": Strip(Interface.bloom(), gain=-10.0, reverb=0.45, highpass=150.0),
-            "Sub": Strip(Interface.sub(), gain=-7.0, reverb=0.05),
-            "Shimmer": Strip(Interface.shimmer(), gain=-5.0, pan=0.25, reverb=0.4, delay=0.2),
+            "Signal": Strip(Palette.signal(), gain=-9.0, reverb=0.15, delay=0.05),
+            "Tone": Strip(Palette.tone(release=0.2), gain=-2.0, reverb=0.25, delay=0.1),
+            "Halo Left": Strip(Palette.halo(), gain=-6.0, pan=-0.3, reverb=0.3),
+            "Halo Right": Strip(Palette.halo(), gain=-6.0, pan=0.3, reverb=0.3),
+            "Body": Strip(Palette.body(), gain=-10.0, reverb=0.05),
+            "Bloom": Strip(Palette.bloom(), gain=-10.0, reverb=0.45, highpass=150.0),
+            "Sub": Strip(Palette.sub(), gain=-7.0, reverb=0.05),
+            "Shimmer": Strip(Palette.shimmer(), gain=-5.0, pan=0.25, reverb=0.4, delay=0.2),
         }
 
     def master(self) -> Master:
-        return Master(reverb=Interface.room(), delay=Interface.echo(), loudness=-16.0, limiter=Limiter(ceiling=-1.0), tail=2.6, fade=0.8)
+        return Master(reverb=Palette.room(), delay=Palette.echo(), loudness=-16.0, tail=2.6, fade=0.8)
 
 class CautionNotification(Pulsed):
     # An important notification (重要): the warning played as fourths (A5/D6 and D5/A5),
@@ -200,7 +200,7 @@ class CautionNotification(Pulsed):
     LOW: ClassVar[Tuple[str, ...]] = ("D5", "A5")
 
     def compose(self) -> MIDIFile:
-        midi, score = self.score()
+        score = self.score()
         parts = self.parts(score)
         bloom = score.part("Bloom", channel=5, program=89)
         sub = score.part("Sub", channel=6, program=38)
@@ -211,22 +211,22 @@ class CautionNotification(Pulsed):
             bloom.chord(group, ("G3", "D4", "A4"), 1.2, 74)
             sub.note(group, "G2", 0.7, 80)
             shimmer.note(group + 0.6, "D7", 0.3, 56)
-        return midi
+        return score.midi
 
     def strips(self) -> Dict[str, Strip]:
         return {
-            "Signal": Strip(Interface.signal(), gain=-5.0, reverb=0.1, delay=0.03),
-            "Tone": Strip(Interface.tone(release=0.12), gain=-12.0, reverb=0.15, delay=0.05),
-            "Halo Left": Strip(Interface.halo(), gain=-2.0, pan=-0.3, reverb=0.25),
-            "Halo Right": Strip(Interface.halo(), gain=-2.0, pan=0.3, reverb=0.25),
-            "Body": Strip(Interface.body(), gain=-5.0, reverb=0.05, drive=0.8),
-            "Bloom": Strip(Interface.bloom(), gain=-5.0, reverb=0.4, highpass=150.0),
-            "Sub": Strip(Interface.sub(), gain=-5.0, reverb=0.05),
-            "Shimmer": Strip(Interface.shimmer(), gain=-2.0, pan=0.25, reverb=0.35, delay=0.15),
+            "Signal": Strip(Palette.signal(), gain=-5.0, reverb=0.1, delay=0.03),
+            "Tone": Strip(Palette.tone(release=0.12), gain=-12.0, reverb=0.15, delay=0.05),
+            "Halo Left": Strip(Palette.halo(), gain=-2.0, pan=-0.3, reverb=0.25),
+            "Halo Right": Strip(Palette.halo(), gain=-2.0, pan=0.3, reverb=0.25),
+            "Body": Strip(Palette.body(), gain=-5.0, reverb=0.05, drive=0.8),
+            "Bloom": Strip(Palette.bloom(), gain=-5.0, reverb=0.4, highpass=150.0),
+            "Sub": Strip(Palette.sub(), gain=-5.0, reverb=0.05),
+            "Shimmer": Strip(Palette.shimmer(), gain=-2.0, pan=0.25, reverb=0.35, delay=0.15),
         }
 
     def master(self) -> Master:
-        return Master(reverb=Interface.room(), delay=Interface.echo(), loudness=-15.0, limiter=Limiter(ceiling=-1.0), tail=2.4, fade=0.8)
+        return Master(reverb=Palette.room(), delay=Palette.echo(), loudness=-15.0, tail=2.4, fade=0.8)
 
 class AlertNotification(Pulsed):
     # An emergency such as an earthquake (非常事態). It has to be noticed at once, be
@@ -258,7 +258,7 @@ class AlertNotification(Pulsed):
     CYCLE: ClassVar[float] = 4.0
 
     def compose(self) -> MIDIFile:
-        midi, score = self.score()
+        score = self.score()
         parts = self.parts(score)
         bloom = score.part("Bloom", channel=5, program=89)
         sub = score.part("Sub", channel=6, program=38)
@@ -271,20 +271,20 @@ class AlertNotification(Pulsed):
                 # A short suspended bed under each group (gone before the pause), for depth.
                 bloom.chord(start, ("G3", "D4", "A4"), 0.8, 76)
                 sub.note(start, "G2", 0.8, 84)
-        return midi
+        return score.midi
 
     def strips(self) -> Dict[str, Strip]:
         # The signal voice leads, for clarity and reach; the room is the drier booth and there
         # is no echo, so each pulse stays separate and the pause stays clear.
         return {
-            "Signal": Strip(Interface.signal(), gain=-4.5, reverb=0.08),
-            "Tone": Strip(Interface.tone(release=0.12), gain=-14.0, reverb=0.1),
-            "Halo Left": Strip(Interface.halo(), gain=-3.0, pan=-0.35, reverb=0.06),
-            "Halo Right": Strip(Interface.halo(), gain=-3.0, pan=0.35, reverb=0.06),
-            "Body": Strip(Interface.body(), gain=-6.0, reverb=0.03, drive=0.8),
-            "Bloom": Strip(Interface.bloom(release=0.25), gain=-5.0, reverb=0.12, highpass=150.0),
-            "Sub": Strip(Interface.sub(release=0.2), gain=-5.0, reverb=0.03),
+            "Signal": Strip(Palette.signal(), gain=-4.5, reverb=0.08),
+            "Tone": Strip(Palette.tone(release=0.12), gain=-14.0, reverb=0.1),
+            "Halo Left": Strip(Palette.halo(), gain=-3.0, pan=-0.35, reverb=0.06),
+            "Halo Right": Strip(Palette.halo(), gain=-3.0, pan=0.35, reverb=0.06),
+            "Body": Strip(Palette.body(), gain=-6.0, reverb=0.03, drive=0.8),
+            "Bloom": Strip(Palette.bloom(release=0.25), gain=-5.0, reverb=0.12, highpass=150.0),
+            "Sub": Strip(Palette.sub(release=0.2), gain=-5.0, reverb=0.03),
         }
 
     def master(self) -> Master:
-        return Master(reverb=Interface.booth(), loudness=-12.0, limiter=Limiter(ceiling=-1.0), tail=2.0, loop=Interface.seconds(AlertNotification.CYCLES * AlertNotification.CYCLE))
+        return Master(reverb=Palette.booth(), loudness=-12.0, tail=2.0, loop=Interface.seconds(AlertNotification.CYCLES * AlertNotification.CYCLE))

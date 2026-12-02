@@ -4,8 +4,8 @@ from typing import ClassVar, List, Tuple, Type
 import numpy as np
 import pytest
 
-from dsp import Signal
-from midi import Pitch
+from engine.dsp import Signal
+from engine.midi import Pitch
 from songs.notifications import AlertNotification, CautionNotification, Pulsed
 
 class TestWarningHarmonics:
