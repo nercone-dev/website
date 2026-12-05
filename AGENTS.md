@@ -1,6 +1,6 @@
 # AGENTS.md
 
-[nercone.dev](https://nercone.dev/) のWebサイトのソースコードです。FastAPI + Jinja2 で動作し、VPS上のDockerで運用しています。
+[nercone.dev](https://nercone.dev/) のWebサイトのソースコードです。[Akikaze](https://github.com/nercone-dev/akikaze)(HTTPサーバーは [Soyokaze](https://github.com/nercone-dev/soyokaze))+ Jinja2 で動作し、VPS上のDockerで運用しています。
 
 このファイルは、ユーザー共通のルール(`~/.claude/CLAUDE.md` など)に加えて、このリポジトリ固有の事項をまとめたものです。`CLAUDE.md` は、このファイルへのシンボリックリンクです。
 
@@ -34,8 +34,8 @@
 ├── conet/services             Conetのサービス定義(443 → 127.0.0.1:8000)
 ├── nginx/nginx.conf           リバースプロキシの設定
 ├── src/website/               アプリケーション本体
-│   ├── __main__.py            エントリポイント(ソケットを作成して uvicorn を起動)
-│   ├── app.py                 FastAPIアプリ
+│   ├── __main__.py            エントリポイント(Akikaze のコマンドラインへ引数を渡して起動)
+│   ├── app.py                 Akikazeアプリ
 │   ├── middleware.py          ミドルウェア
 │   ├── renderer.py            Jinja2/Markdownのレンダリング
 │   ├── resolver.py            URLからファイル・ページ・リダイレクトを解決(public配下に限定)
@@ -62,9 +62,11 @@
 
 - Python 3.12〜3.14 に対応します(`pyproject.toml`)。本番イメージは `tools/start.sh` が取得した最新の CPython 3.13.x を使います。
 - 起動コマンドは `nercone-website`(`website.__main__:main`)です。
-    - 本番: uvicorn、4ワーカー(`Multiprocess`)。
-    - 開発(`WEBSITE_DEV=1`): リロード有効。
-- 待ち受けは、TCP(`WEBSITE_TCP_HOST` / `WEBSITE_TCP_PORT`、既定 `0.0.0.0:8080`)と、`WEBSITE_UDS` を指定した場合はUNIXドメインソケットの両方です。
+    - 本番: Akikaze、4ワーカー(`--workers 4`)。ソケットは監督プロセスが一度だけ開き、各ワーカーが引き継ぎます。
+    - 開発(`WEBSITE_DEV=1`): リロード有効(`--reload`)。
+    - 経緯と、Uvicorn+FastAPI からの移行で変わった点は `.docs/server.md` を参照してください。
+- 待ち受けは、TCP(`WEBSITE_TCP_HOST` / `WEBSITE_TCP_PORT`、既定 `0.0.0.0:8080`)と、`WEBSITE_UDS` を指定した場合はUNIXドメインソケット(モード `666`)の両方です。
+- `FORWARDED_ALLOW_IPS`(既定 `127.0.0.1`)に含まれる相手からの `X-Forwarded-For` / `X-Forwarded-Proto` だけを信じます(`request.remote()`)。`*` はUNIXドメインソケットの相手も含みます。
 - `/ping` はヘルスチェック用のエンドポイントです。
 - ベースディレクトリは `Path.cwd()` です。`public/` と `private/` は作業ディレクトリ(コンテナでは `/srv/website`)からの相対位置で決まります。
 

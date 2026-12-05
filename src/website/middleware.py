@@ -1,14 +1,12 @@
 import traceback
+from urllib.parse import unquote
 
 from fwid import FWID
 
-from fastapi import Response
-from fastapi.responses import PlainTextResponse
+from akikaze import Handler, Request
+from soyokaze import Method, PlainTextResponse, Response
 
 from typing import Optional
-
-from starlette.types import ASGIApp, Message, Scope, Receive, Send
-from starlette.requests import Request
 
 from .logger import log_access, log_error
 from .helpers import URL, CommaHeader, CacheControl, ContentSecurityPolicy, PermissionsPolicy, ServerTiming, Minifier, Compressor, compute_xxhash3
@@ -16,190 +14,150 @@ from .renderer import render_error_page
 from .constants import Startup, StartupMode, Hostnames, Ports
 
 class Middleware:
-    def __init__(self, app: ASGIApp) -> None:
-        self.app = app
+    # Responses that stand for part of a representation, or for none of it:
+    # their body is not the resource, so it is neither rewritten nor hashed.
+    partial_statuses = (206, 304, 416)
 
-    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+    async def __call__(self, request: Request, call_next: Handler) -> Response:
         try:
-            if scope["type"] not in ["http", "websocket"]:
-                await self.app(scope, receive, send)
-                return
-
-            request_headers = {key.decode("latin-1").lower(): value.decode("latin-1") for key, value in scope.get("headers", [])}
-            request_host, request_port = URL.parse_authority(request_headers.get("host", ""))
-            request_path = (scope.get("raw_path") or scope.get("path", "/").encode("utf-8")).decode("latin-1") or "/"
-
-            scope.update({"nercone": {
-                "logged": False,
-                "request": {
-                    "id": FWID(),
-                    "url": URL(scope.get("scheme", "http"), request_host, request_port, request_path, scope.get("query_string", b"").decode("latin-1"), ""),
-                    "headers": request_headers,
-                },
-                "response": {
-                    "compression": True,
-                    "headers": {
-                        "cache-control": CacheControl(),
-                        "content-security-policy": ContentSecurityPolicy(),
-                        "permissions-policy": PermissionsPolicy(),
-                        "server-timing": ServerTiming(),
-                    },
-                },
-            }})
-
-            state = scope["nercone"]
-            timings: ServerTiming = state["response"]["headers"]["server-timing"]
-            timings.start("total", "Total")
-
-            if Startup.mode == StartupMode.DEVELOPMENT:
-                for key in ("script-src", "style-src", "font-src", "img-src"):
-                    state["response"]["headers"]["content-security-policy"].append(key, f"localhost:{Ports.tcp_port}")
-
-            host = state["request"]["headers"].get("host", "")
-            hostname = host.split(":")[0].strip()
-            subdomain = next((hostname[:-(len(candidate) + 1)] for candidate in Hostnames.all if hostname.endswith("." + candidate)), "")
-
-            if Startup.mode == StartupMode.DEVELOPMENT and not Hostnames.matches(hostname):
-                response = PlainTextResponse("許可されていないホスト名でのアクセスです。", 403)
-                await self.send(response, scope, receive, send)
-                return
-
-            if len(scope.get("path", "")) + len(scope.get("query_string", b"")) > 256:
-                response = await render_error_page(Request(scope=scope, receive=receive), status_code=414)
-                await self.send(response, scope, receive, send)
-                return
-
-            if scope["method"] == "OPTIONS":
-                response = Response(status_code=204)
-                await self.send(response, scope, receive, send)
-                return
-
-            timings.start("receive", "Read body")
-            body = await self.read_body(receive)
-            timings.stop("receive")
-
-            if subdomain in ["", "www"]:
-                response = await self.get_response(scope, Middleware.replay(body, receive), scope["path"], "app", "ASGI App Total")
-                await self.send(response, scope, receive, send)
-
-            else:
-                original_path = scope["path"] if scope["path"].strip() else "/"
-                subdomain_path = f"/{'/'.join(subdomain.split('.')[::-1])}{original_path}"
-
-                response = await self.get_response(scope, Middleware.replay(body, receive), subdomain_path, "app", "ASGI App Total")
-                if not 400 <= response.status_code < 500:
-                    await self.send(response, scope, receive, send)
-                    return
-
-                response = await self.get_response(scope, Middleware.replay(body, receive), original_path, "app-retry", "ASGI App Total (Retry)")
-                await self.send(response, scope, receive, send)
+            return await self.handle(request, call_next)
 
         except Exception:
             try:
 
                 try:
-                    id = scope["nercone"]["request"]["id"] if "nercone" in scope else FWID()
+                    id = request.scope["nercone"]["request"]["id"] if "nercone" in request.scope else FWID()
                     log_error(id, traceback.format_exc())
                 except Exception:
                     pass
 
-                await self.send(await render_error_page(Request(scope=scope, receive=receive), status_code=500), scope, receive, send)
+                return await self.send(await render_error_page(request, status_code=500), request)
 
             except Exception:
-                await PlainTextResponse("Internal Server Error", status_code=500)(scope, receive, send)
+                return PlainTextResponse("Internal Server Error", status_code=500)
 
-    async def get_response(self, scope: Scope, receive: Receive, path: str, key: str, description: Optional[str] = None) -> Response:
+    async def handle(self, request: Request, call_next: Handler) -> Response:
+        request_headers = {key: value.decode("latin-1") for key, value in request.headers.iter_bytes()}
+        scheme = request.remote().proto or ("https" if request.security.secure else "http")
+        url = URL.from_target(request.target, scheme, request_headers.get("host", ""))
+
+        request.scope.update({"nercone": {
+            "logged": False,
+            "request": {
+                "id": FWID(),
+                "url": url,
+                "headers": request_headers,
+            },
+            "response": {
+                "compression": True,
+                "headers": {
+                    "cache-control": CacheControl(),
+                    "content-security-policy": ContentSecurityPolicy(),
+                    "permissions-policy": PermissionsPolicy(),
+                    "server-timing": ServerTiming(),
+                },
+            },
+        }})
+
+        state = request.scope["nercone"]
+        timings: ServerTiming = state["response"]["headers"]["server-timing"]
+        timings.start("total", "Total")
+
+        if Startup.mode == StartupMode.DEVELOPMENT:
+            for key in ("script-src", "style-src", "font-src", "img-src"):
+                state["response"]["headers"]["content-security-policy"].append(key, f"localhost:{Ports.tcp_port}")
+
+        host = state["request"]["headers"].get("host", "")
+        hostname = host.split(":")[0].strip()
+        subdomain = next((hostname[:-(len(candidate) + 1)] for candidate in Hostnames.all if hostname.endswith("." + candidate)), "")
+
+        if Startup.mode == StartupMode.DEVELOPMENT and not Hostnames.matches(hostname):
+            return await self.send(PlainTextResponse("許可されていないホスト名でのアクセスです。", status_code=403), request)
+
+        if len(unquote(url.path)) + len(url.query) > 256:
+            return await self.send(await render_error_page(request, status_code=414), request)
+
+        if request.method == Method.OPTIONS:
+            return await self.send(Response(204), request)
+
+        # Read once and kept, so a retry below hands the route the same body.
+        timings.start("receive", "Read body")
+        await request.bytes()
+        timings.stop("receive")
+
+        original_path = url.path or "/"
+
+        if subdomain in ["", "www"]:
+            response = await self.get_response(request, call_next, original_path, "app", "App Total")
+            return await self.send(response, request)
+
+        subdomain_path = f"/{'/'.join(subdomain.split('.')[::-1])}{original_path}"
+
+        response = await self.get_response(request, call_next, subdomain_path, "app", "App Total")
+        if not 400 <= response.status_code < 500:
+            return await self.send(response, request)
+
+        response = await self.get_response(request, call_next, original_path, "app-retry", "App Total (Retry)")
+        return await self.send(response, request)
+
+    async def get_response(self, request: Request, call_next: Handler, path: str, key: str, description: Optional[str] = None) -> Response:
         if path != "/" and path.endswith("/"):
-            path = path.rstrip("/")
+            path = path.rstrip("/") or "/"
 
-        new_scope = dict(scope, path=path)
+        query = request.scope["nercone"]["request"]["url"].query
+        request.target = f"{path}?{query}" if query else path
 
-        status_code = 200
-        response_headers = []
-        body_parts = []
-
-        async def capture_send(message: Message) -> None:
-            nonlocal status_code, response_headers
-            if message["type"] == "http.response.start":
-                status_code = message["status"]
-                response_headers = message.get("headers", [])
-            elif message["type"] == "http.response.body":
-                body_parts.append(message.get("body", b""))
-
-        timings: ServerTiming = scope["nercone"]["response"]["headers"]["server-timing"]
+        timings: ServerTiming = request.scope["nercone"]["response"]["headers"]["server-timing"]
         timings.start(key, description)
-        await self.app(new_scope, receive, capture_send)
+        response = await call_next(request)
         timings.stop(key)
-
-        response = Response(content=b"".join(body_parts), status_code=status_code)
-
-        for k, v in response_headers:
-            response.headers.raw.append((k, v))
 
         return response
 
-    @staticmethod
-    def replay(body: bytes, receive: Receive) -> Receive:
-        delivered = False
-
-        async def replay_receive() -> Message:
-            nonlocal delivered
-            if not delivered:
-                delivered = True
-                return {"type": "http.request", "body": body, "more_body": False}
-            return await receive()
-
-        return replay_receive
-
-    async def read_body(self, receive: Receive) -> bytes:
-        parts = []
-        while True:
-            message = await receive()
-            if chunk := message.get("body"):
-                parts.append(chunk)
-            if not message.get("more_body", False):
-                break
-        return b"".join(parts)
-
-    async def send(self, response: Response, scope: Scope, receive: Receive, send: Send) -> None:
-        state = scope["nercone"]
+    async def send(self, response: Response, request: Request) -> Response:
+        state = request.scope["nercone"]
         timings: ServerTiming = state["response"]["headers"]["server-timing"]
 
         def set_header(key: str, value: str, override: bool = True, condition: bool = True) -> None:
-            if condition and (override or key.title() not in response.headers):
-                response.headers[key.title()] = value
+            if condition and (override or not response.headers.contains(key)):
+                response.headers.set(key, value)
 
         def add_vary(*headers: str, condition: bool = True) -> None:
             if condition:
-                vary = CommaHeader(response.headers.get("vary", ""))
+                vary = CommaHeader(response.headers.get("vary") or "")
                 for header in headers:
                     vary.append(header)
                 set_header("Vary", vary.build())
 
-        content_type = response.headers.get("content-type", "")
+        content_type = response.headers.get("content-type") or ""
+        whole = response.status_code not in Middleware.partial_statuses
 
-        # Minification
-        Minifier.apply(response)
+        if whole:
+            body = await response.bytes()
 
-        # Development
-        if content_type.startswith(("text/html", "text/css", "text/javascript", "application/javascript", "image/svg+xml")) and Startup.mode == StartupMode.DEVELOPMENT:
-            netloc = state["request"]["headers"].get("host", "") or f"localhost:{Ports.tcp_port}"
-            origin = f"{scope.get('scheme', 'http')}://{netloc}"
-            response.body = bytes(response.body).replace(b"https://api.nercone.dev/",    f"{origin}/api/".encode())
-            response.body = bytes(response.body).replace(b"https://assets.nercone.dev/", f"{origin}/assets/".encode())
+            # Minification
+            body = Minifier.apply(body, content_type)
 
-        # Compression
-        if state["response"]["compression"] and "content-encoding" not in response.headers and Compressor.compressible(content_type, len(response.body)):
-            encoding = Compressor.negotiate(state["request"]["headers"].get("accept-encoding"))
-            if encoding is not None:
-                timings.start("compress", f"Compress ({encoding})")
-                response.body = Compressor.compress(bytes(response.body), encoding)
-                timings.stop("compress")
+            # Development
+            if content_type.startswith(("text/html", "text/css", "text/javascript", "application/javascript", "image/svg+xml")) and Startup.mode == StartupMode.DEVELOPMENT:
+                netloc = state["request"]["headers"].get("host", "") or f"localhost:{Ports.tcp_port}"
+                origin = f"{state['request']['url'].scheme}://{netloc}"
+                body = body.replace(b"https://api.nercone.dev/",    f"{origin}/api/".encode())
+                body = body.replace(b"https://assets.nercone.dev/", f"{origin}/assets/".encode())
 
-                set_header("Content-Encoding", encoding)
+            # Compression
+            if state["response"]["compression"] and not response.headers.contains("content-encoding") and Compressor.compressible(content_type, len(body)):
+                encoding = Compressor.negotiate(state["request"]["headers"].get("accept-encoding"))
+                if encoding is not None:
+                    timings.start("compress", f"Compress ({encoding})")
+                    body = Compressor.compress(body, encoding)
+                    timings.stop("compress")
+
+                    set_header("Content-Encoding", encoding)
+
+            response.body = body
 
         # Information
-        set_header("Content-Length", str(len(response.body)))
         set_header("Link", "<https://nercone.dev/sitemap.xml>; rel=\"sitemap\", <https://nercone.dev/robots.txt>; rel=\"robots\"")
 
         # Proxy
@@ -251,25 +209,28 @@ class Middleware:
                 set_header("Access-Control-Allow-Origin", origin, override=False)
                 set_header("Access-Control-Allow-Credentials", "true", override=False)
 
-                if scope["method"] == "OPTIONS":
+                if request.method == Method.OPTIONS:
                     set_header("Access-Control-Allow-Methods", "GET, POST, HEAD, OPTIONS", override=False)
                     set_header("Access-Control-Allow-Headers", state["request"]["headers"].get("access-control-request-headers") or "Content-Type, Authorization, X-Requested-With", override=False)
                     set_header("Access-Control-Max-Age", "86400", override=False)
 
         # ETag / 304 Not Modified
-        timings.start("etag", "ETag (xxHash3)")
-        etag = compute_xxhash3(bytes(response.body))
-        timings.stop("etag")
+        # A response that already has an ETag (a static file served with byte
+        # ranges) answered its conditional request itself.
+        if whole and not response.headers.contains("etag"):
+            timings.start("etag", "ETag (xxHash3)")
+            etag = compute_xxhash3(await response.bytes())
+            timings.stop("etag")
 
-        etag_matches = state["request"]["headers"].get("if-none-match", "") == etag
-        if etag_matches:
-            not_modified = Response(status_code=304)
-            for key, value in response.headers.raw:
-                if key.lower() not in (b"content-length", b"content-type", b"content-encoding"):
-                    not_modified.headers.raw.append((key, value))
-            response = not_modified
+            etag_matches = state["request"]["headers"].get("if-none-match", "") == etag
+            if etag_matches:
+                not_modified = Response(304)
+                for key, value in response.headers.iter_bytes():
+                    if key not in ("content-length", "content-type", "content-encoding"):
+                        not_modified.headers.append(key, value)
+                response = not_modified
 
-        set_header("ETag", etag)
+            set_header("ETag", etag)
 
         # Debug
         set_header("X-Request-Id", state["request"]["id"].text())
@@ -278,7 +239,7 @@ class Middleware:
         set_header("Server-Timing", timings.header)
 
         if not state["logged"]:
-            log_access(Request(scope=scope, receive=receive), response)
+            log_access(request, response)
             state["logged"] = True
 
-        await response(scope, receive, send)
+        return response

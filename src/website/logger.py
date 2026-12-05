@@ -2,7 +2,8 @@ import json
 from fwid import FWID
 from pathlib import Path
 from typing import Optional, Union
-from fastapi import Request, Response
+from akikaze import Request
+from soyokaze import Response
 
 from .constants import Files
 
@@ -11,16 +12,16 @@ def format_access(request: Request, response: Optional[Response] = None) -> dict
         "request": {
             "id": request.scope["nercone"]["request"]["id"].text(),
             "url": str(request.scope["nercone"]["request"]["url"]),
-            "method": request.method,
+            "method": request.method.as_str(),
             "client": {
-                "host": None if request.client is None else request.client.host,
-                "port": None if request.client is None else request.client.port,
+                "host": request.remote().address,
+                "port": request.remote().port,
             },
-            "headers": [[key.decode("latin-1"), value.decode("latin-1")] for key, value in request.headers.raw]
+            "headers": [[key, value.decode("latin-1")] for key, value in request.headers.iter_bytes()]
         },
         "response": {
             "status": response.status_code,
-            "headers": [[key.decode("latin-1"), value.decode("latin-1")] for key, value in response.headers.raw],
+            "headers": [[key, value.decode("latin-1")] for key, value in response.headers.iter_bytes()],
         } if response is not None else {}
     }
 
@@ -38,9 +39,10 @@ def format_report(request: Request, data: Union[dict,list], report_type: str) ->
     }
 
 def format_client(request: Request) -> str:
-    if request.client is None:
-        return "---:---"
-    return f"{request.client.host}:{request.client.port}"
+    remote = request.remote()
+    host = "---" if remote.address is None else remote.address
+    port = "---" if remote.port is None else remote.port
+    return f"{host}:{port}"
 
 def append_line(path: Path, line: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)

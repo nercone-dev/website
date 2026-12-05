@@ -1,5 +1,6 @@
 import httpx
 import mimetypes
+from pathlib import Path
 from datetime import datetime, timedelta
 
 from ..constants import Files
@@ -30,3 +31,10 @@ class MimeTypes:
         if extra:
             for ext, mime in extra.items():
                 mimetypes.add_type(mime, ext)
+
+    @staticmethod
+    def content_type(path: Path) -> str:
+        media_type = mimetypes.guess_type(path.name)[0] or "text/plain"
+        if media_type.startswith("text/"):
+            media_type += "; charset=utf-8"
+        return media_type

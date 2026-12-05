@@ -8,8 +8,8 @@ version = "1.0.0"
 requires-python = ">=3.12,<=3.14"
 dependencies = [
     # Framework
-    "fastapi",
-    "uvicorn[standard]",
+    "akikaze",
+    "soyokaze",
     # Markdown
     "mistune",
     "markitdown",
@@ -38,3 +38,7 @@ nercone-website = "website.__main__:main"
 
 [tool.uv.build-backend]
 module-name = "website"
+
+[tool.uv.sources]
+akikaze = { path = "../akikaze", editable = true }
+soyokaze = { path = "../soyokaze/ports/python", editable = true }

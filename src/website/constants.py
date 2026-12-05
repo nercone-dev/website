@@ -63,3 +63,9 @@ class Ports:
     tcp_host: str = os.environ.get("WEBSITE_TCP_HOST", "0.0.0.0")
     tcp_port: int = int(os.environ.get("WEBSITE_TCP_PORT", "8080"))
     uds: Optional[str] = os.environ.get("WEBSITE_UDS")
+
+class Proxies:
+    # The peers whose X-Forwarded-For and X-Forwarded-Proto are believed, as
+    # uvicorn read them: addresses or networks separated by commas, "unix" for
+    # a peer on the Unix domain socket, "*" for every peer.
+    forwarded_allow_ips: str = os.environ.get("FORWARDED_ALLOW_IPS", "127.0.0.1")

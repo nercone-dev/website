@@ -20,7 +20,7 @@ The primary language is Japanese.
 
 The source code is publicly available at https://github.com/nercone-dev/website/. Most parts can be viewed here, except for sections that are difficult to make public due to third-party software, confidential information, or similar reasons.
 
-No CMS such as WordPress or site builders are used. A custom web server built by combining FastAPI, Jinja2, and other tools operates as the backend.
+No CMS such as WordPress or site builders are used. A custom web server built by combining Akikaze, Jinja2, and other tools operates as the backend.
 
 ## License
 

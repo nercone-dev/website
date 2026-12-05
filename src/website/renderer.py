@@ -5,6 +5,8 @@ import yaml
 import jinja2
 import random
 import resvg_py
+from email.utils import formatdate
+from pathlib import Path
 from bs4 import BeautifulSoup
 from http import HTTPStatus
 from html import escape as html_escape
@@ -12,13 +14,13 @@ from typing import Optional, Any, Literal, Dict, Tuple
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
-from fastapi import Request
-from fastapi.responses import Response, PlainTextResponse, HTMLResponse, FileResponse, RedirectResponse
+from akikaze import Request
+from soyokaze import Method, Response, HTMLResponse, MarkdownResponse, FileResponse, RedirectResponse
 
 import mistune
 from markitdown import MarkItDown, StreamInfo
 
-from .helpers import Counter, ServerTiming
+from .helpers import Counter, MimeTypes, ServerTiming, Minifier, Compressor
 from .resolver import resolve_static, resolve_template, resolve_page, resolve_redirects
 from .constants import Startup, Directories, Files
 
@@ -72,7 +74,7 @@ def init_context(context: Dict[str, Any], request: Request) -> None:
     context["daily_quote"] = daily_quote
 
 def render_mode(request: Request) -> Literal["html", "markdown"]:
-    if any([request.scope["nercone"]["request"]["url"].path.endswith(".md"), "text/markdown" in (request.headers.get("accept", "")).lower(), (request.headers.get("user-agent", "")).lower().startswith("curl")]):
+    if any([request.scope["nercone"]["request"]["url"].path.endswith(".md"), "text/markdown" in (request.headers.get("accept") or "").lower(), (request.headers.get("user-agent") or "").lower().startswith("curl")]):
         return "markdown"
     else:
         return "html"
@@ -144,7 +146,7 @@ async def render_page(page: str, request: Request, render: bool = True, status_c
                 content = markitdown.convert(io.BytesIO(main.encode("utf-8")), stream_info=StreamInfo(mimetype="text/html", charset="utf-8")).text_content
                 timings.stop("convert")
 
-                response = PlainTextResponse(content, status_code=status_code, media_type="text/markdown; charset=utf-8")
+                response = MarkdownResponse(content, status_code=status_code)
 
         elif page.endswith(".md"):
             if mode == "html":
@@ -159,13 +161,13 @@ async def render_page(page: str, request: Request, render: bool = True, status_c
                 response = HTMLResponse(content, status_code=status_code)
 
             elif mode == "markdown":
-                response = PlainTextResponse(content, status_code=status_code, media_type="text/markdown; charset=utf-8")
+                response = MarkdownResponse(content, status_code=status_code)
 
     else:
         if page.endswith(".html"):
             response = HTMLResponse(source, status_code=status_code)
         elif page.endswith(".md"):
-            response = PlainTextResponse(source, status_code=status_code, media_type="text/markdown; charset=utf-8")
+            response = MarkdownResponse(source, status_code=status_code)
 
     if "compression" in front:
         if front["compression"].lower() == "true":
@@ -186,15 +188,13 @@ async def default_response(path: str, request: Request, status_code: int = 200, 
 
     try:
         if url := resolve_redirects(path, timings=timings):
-            response = RedirectResponse(url)
-            response.status_code = status_code if 300 <= status_code < 400 else 307
+            response = RedirectResponse(url, status_code=status_code if 300 <= status_code < 400 else 307)
 
         elif page := resolve_page(path, mode=mode, timings=timings):
             response = await render_page(page, request=request, render=render, status_code=status_code, context=context, mode=mode)
 
         elif file := resolve_static(path, timings=timings):
-            response = FileResponse(file)
-            response.status_code = status_code
+            response = await file_response(file, request=request, status_code=status_code)
 
         else:
             response = await render_error_page(request, 404, message="リクエストしたページは現在ご利用になれません。削除/移動されたか、URLが間違っている可能性があります。", joke_message="そんなページ知らないっ！")
@@ -204,6 +204,34 @@ async def default_response(path: str, request: Request, status_code: int = 200, 
 
     for key, value in headers.items():
         response.headers.append(key.lower().strip(), value)
+
+    return response
+
+async def file_response(file: Path, request: Request, status_code: int = 200) -> Response:
+    content_type = MimeTypes.content_type(file)
+    size = file.stat().st_size
+
+    # A file the middleware may rewrite (minify, compress, or point at the
+    # development server) is sent whole: its bytes on the wire are not the
+    # file's, so neither byte ranges nor a validator of the file would match
+    # them, and the middleware gives it an ETag of what it sends.
+    rewritten = Minifier.minifiable(content_type, size) or Compressor.compressible(content_type, size)
+
+    if rewritten or status_code != 200 or request.method not in (Method.GET, Method.HEAD):
+        response = FileResponse(file, status_code=status_code, headers={"content-type": content_type})
+        response.headers.set("last-modified", formatdate(file.stat().st_mtime, usegmt=True))
+        return response
+
+    # Any other file is served as a static file server does: byte ranges
+    # (which audio and video players need), conditional requests, and an
+    # ETag of the file that its 200, 206 and 304 share, so If-Range works.
+    response = await FileResponse.serve(request, file)
+
+    # The type comes from Python's mimetypes (extended by MimeTypes.load()),
+    # on the responses that carry the file itself; several ranges are
+    # labelled multipart/byteranges with their boundary, which must stay.
+    if response.status_code == 200 or (response.status_code == 206 and not (response.headers.get("content-type") or "").startswith("multipart/")):
+        response.headers.set("content-type", content_type)
 
     return response
 

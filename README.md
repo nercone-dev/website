@@ -1,4 +1,4 @@
 # website
 [nercone.dev](https://nercone.dev/)のソースコードです
 
-FastAPI + Jinja2 on VPS
+Akikaze + Jinja2 on VPS

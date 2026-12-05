@@ -1,8 +1,5 @@
 import json
 import functools
-from typing import Optional
-
-from fastapi import Response
 
 import minify_html as rhtmin
 import rjsmin
@@ -62,30 +59,15 @@ class Minifier:
         return body
 
     @classmethod
-    def body(cls, response: Response) -> Optional[bytes]:
-        body = getattr(response, "body", None)
-        if not isinstance(body, (bytes, bytearray, memoryview)):
-            return None
-
-        if len(body) > cls.max_filesize:
-            return None
-
-        return bytes(body)
+    def minifiable(cls, content_type: str, size: int) -> bool:
+        return size <= cls.max_filesize and cls.essence(content_type).startswith(cls.essences)
 
     @classmethod
-    def apply(cls, response: Response) -> None:
-        content_type = response.headers.get("content-type", "")
-        if not cls.essence(content_type).startswith(cls.essences):
-            return
+    def apply(cls, body: bytes, content_type: str) -> bytes:
+        if not cls.minifiable(content_type, len(body)):
+            return body
 
         try:
-            if (body := cls.body(response)) is None:
-                return
-
-            minified = cls.minify(body, content_type)
-
+            return cls.minify(body, content_type)
         except Exception:
-            return
-
-        if minified != body:
-            response.body = minified
+            return body
