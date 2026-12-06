@@ -33,6 +33,31 @@ description: 連絡先とその他のリンク
     </div>
 </section>
 
+<section id="misskey" class="block">
+    <h3>Misskey</h3>
+    <p>結構動いてる</p>
+    <div class="flex font-size-small">
+        <a href="/misskey/" class="font-decoration-none">@nercone@misskey.io</a>
+    </div>
+</section>
+
+<section id="discord" class="block">
+    <h3>Discord</h3>
+    <p>最近ROMってる</p>
+    <div class="flex font-size-small">
+        <a href="/discord/primary/" class="font-decoration-none">@nercone_dev (1332346170273562714)</a>
+        <a href="/discord/secondary/" class="font-decoration-none">@nenaicone_dev (1375911896938446964)</a>
+    </div>
+</section>
+
+<section id="reddit" class="block">
+    <h3>Reddit</h3>
+    <p>基本ROM専</p>
+    <div class="flex font-size-small">
+        <a href="/reddit/" class="font-decoration-none">@nercone</a>
+    </div>
+</section>
+
 <section id="kashejo" class="block">
     <h3>Kashejo</h3>
     <p>ほぼ動かない</p>
@@ -46,31 +71,6 @@ description: 連絡先とその他のリンク
     <p>ほぼ動かない</p>
     <div class="flex font-size-small">
         <a href="/north/" class="font-decoration-none">@nercone</a>
-    </div>
-</section>
-
-<section id="misskey" class="block">
-    <h3>Misskey</h3>
-    <p>ほぼ動かない</p>
-    <div class="flex font-size-small">
-        <a href="/misskey/" class="font-decoration-none">@nercone@misskey.io</a>
-    </div>
-</section>
-
-<section id="reddit" class="block">
-    <h3>Reddit</h3>
-    <p>基本ROM専</p>
-    <div class="flex font-size-small">
-        <a href="/reddit/" class="font-decoration-none">@nercone</a>
-    </div>
-</section>
-
-<section id="discord" class="block">
-    <h3>Discord</h3>
-    <p>最近ROMってる</p>
-    <div class="flex font-size-small">
-        <a href="/discord/primary/" class="font-decoration-none">@nercone_dev (1332346170273562714)</a>
-        <a href="/discord/secondary/" class="font-decoration-none">@nenaicone_dev (1375911896938446964)</a>
     </div>
 </section>
 

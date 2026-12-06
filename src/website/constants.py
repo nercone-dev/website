@@ -72,13 +72,19 @@ class Files:
         report = Directories.logs.joinpath("report.log")
 
 class Hostnames:
-    public = ["nerc1.dev", "nercone.dev", "d-g-c.net", "diamondgotcat.net", "umineco.dev"]
     local = ["localhost", "127.0.0.1"]
+    surface = ["nerc1.dev", "nercone.dev", "d-g-c.net", "diamondgotcat.net", "umineco.dev"]
+    onion = ["ltrywxxoxsz25t7voax2i3nyihhkwerxyyxq7qrpteagtdyqdybetuqd.onion"]
+    public = surface + onion
     all = local + public
 
     @classmethod
     def matches(cls, hostname: str) -> bool:
         return any(hostname == candidate or hostname.endswith("." + candidate) for candidate in cls.all)
+
+    @classmethod
+    def matches_onion(cls, hostname: str) -> bool:
+        return any(hostname == candidate or hostname.endswith("." + candidate) for candidate in cls.onion)
 
 class Ports:
     tcp_host: str = os.environ.get("WEBSITE_TCP_HOST", "0.0.0.0")

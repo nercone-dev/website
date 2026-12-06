@@ -145,6 +145,16 @@ class Middleware:
                 body = body.replace(b"https://api.nercone.dev/",    f"{origin}/api/".encode())
                 body = body.replace(b"https://assets.nercone.dev/", f"{origin}/assets/".encode())
 
+            # Onion
+            host = state["request"]["headers"].get("host", "")
+            hostname = host.split(":")[0].strip()
+
+            if content_type.startswith(("text/html", "text/css", "text/javascript", "application/javascript", "image/svg+xml")) and Hostnames.matches_onion(hostname):
+                netloc = state["request"]["headers"].get("host", "") or f"ltrywxxoxsz25t7voax2i3nyihhkwerxyyxq7qrpteagtdyqdybetuqd.onion"
+                origin = f"{state['request']['url'].scheme}://{netloc}"
+                body = body.replace(b"https://api.nercone.dev/",    f"{origin}/api/".encode())
+                body = body.replace(b"https://assets.nercone.dev/", f"{origin}/assets/".encode())
+
             # Compression
             if state["response"]["compression"] and not response.headers.contains("content-encoding") and Compressor.compressible(content_type, len(body)):
                 encoding = Compressor.negotiate(state["request"]["headers"].get("accept-encoding"))
