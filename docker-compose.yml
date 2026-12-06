@@ -87,9 +87,9 @@ services:
       start_period: 20s
     volumes:
       - "./.git:/srv/website/.git:ro"
-      - "./public:/srv/website/public/static:ro"
-      - "./public:/srv/website/public/templates:ro"
-      - "./public:/srv/website/public/data"
+      - "./public/static:/srv/website/public/static:ro"
+      - "./public/templates:/srv/website/public/templates:ro"
+      - "./public/data:/srv/website/public/data"
       - "./private:/srv/website/private"
       - website-run:/run/website
     depends_on:
