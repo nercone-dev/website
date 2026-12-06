@@ -41,8 +41,8 @@
 - `..` などのドットセグメント(エンコードされたものを含む)を含むパスは、ルーティングの前に Akikaze が 400 で拒否します(以前は 404 / 403)。`private/` に届かない点は変わりません。
 - フレームワークが返すエラー(405 など)は、JSON ではなくこのサイトのエラーページで返します(`app.py` の `http_exception`)。
 - 最終応答のステータスコードは 200〜599 だけです(RFC 9110 §15)。`/error/{code}` はそれ以外(`/error/100`、`/error/600` など)を、ページ上の表示はそのまま、HTTP のステータスを 500 にして返します。以前は 1xx を最終応答として送ってしまい、接続が壊れていました。
-
-## デプロイの前に
-
-`pyproject.toml` の `[tool.uv.sources]` は、akikaze と soyokaze を隣のチェックアウト(`../akikaze`、`../soyokaze/ports/python`)から入れます。この移行で使う機能(`--workers`、`--fd`、`--uds-mode`、`--forwarded-allow-ips`、`--no-server-header` など)が、まだリリースされていないためです。この状態では Docker イメージを作れません(ビルドコンテキストにチェックアウトがなく、`libsoyokaze` もビルドされません)。両方のリリース後に `[tool.uv.sources]` を消し、`akikaze` / `soyokaze` の下限をそのバージョンにして `uv lock` してください。
 - Akikaze ではパラメーターがセグメント全体を取るため(`{name}.css` は書けない)、テーマのルートは `/assets/styles/themes/{file}` にして `.css` かどうかを関数内で確かめます。Akikaze 側を拡張する案もあったが、テンプレートの読みやすさを優先した Akikaze の設計判断なので採らなかった。
+
+## 依存関係の下限
+
+`akikaze>=0.2.0`、`soyokaze>=1.1.0` を求めます。移行で使う機能(`--workers`、`--fd`、`--uds-mode`、`--forwarded-allow-ips`、`--no-server-header`、`Server.adopt`、`ServerConfig.server_header` など)は、このバージョンで入りました。移行の作業中は `[tool.uv.sources]` で隣のチェックアウト(`../akikaze`、`../soyokaze/ports/python`)から入れていましたが、Docker イメージを作れない(ビルドコンテキストにチェックアウトがない)ため、リリース後に外しました。
