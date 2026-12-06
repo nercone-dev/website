@@ -58,7 +58,7 @@ class ContentSecurityPolicy:
             "font-src":        ["assets.nercone.dev"],
             "style-src":       ["assets.nercone.dev"],
             "script-src":      ["assets.nercone.dev"],
-            "manifest-src":    ["nercone.dev"],
+            "manifest-src":    ["'self'"],
             "connect-src":     ["'self'"],
             "frame-src":       ["'self'"],
             "frame-ancestors": ["'self'"],

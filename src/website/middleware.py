@@ -150,10 +150,14 @@ class Middleware:
             hostname = host.split(":")[0].strip()
 
             if content_type.startswith(("text/html", "text/css", "text/javascript", "application/javascript", "image/svg+xml")) and Hostnames.matches_onion(hostname):
-                netloc = state["request"]["headers"].get("host", "") or f"ltrywxxoxsz25t7voax2i3nyihhkwerxyyxq7qrpteagtdyqdybetuqd.onion"
+                netloc = state["request"]["headers"].get("host", "") or "ltrywxxoxsz25t7voax2i3nyihhkwerxyyxq7qrpteagtdyqdybetuqd.onion"
                 origin = f"{state['request']['url'].scheme}://{netloc}"
                 body = body.replace(b"https://api.nercone.dev/",    f"{origin}/api/".encode())
                 body = body.replace(b"https://assets.nercone.dev/", f"{origin}/assets/".encode())
+                request.scope["nercone"]["response"]["headers"]["content-security-policy"].append("img-src", netloc)
+                request.scope["nercone"]["response"]["headers"]["content-security-policy"].append("font-src", netloc)
+                request.scope["nercone"]["response"]["headers"]["content-security-policy"].append("style-src", netloc)
+                request.scope["nercone"]["response"]["headers"]["content-security-policy"].append("script-src", netloc)
 
             # Compression
             if state["response"]["compression"] and not response.headers.contains("content-encoding") and Compressor.compressible(content_type, len(body)):
