@@ -322,7 +322,7 @@ def render_thumbnail_png(path: str = "/", title: str = "Untitled Page", descript
     if timings:
         timings.start("render", "Render Thumbnail PNG")
 
-    png = resvg_py.svg_to_bytes(svg, font_files=[str(file.resolve()) for file in Files.Fonts.ttf], width=width, height=height)
+    png = resvg_py.svg_to_bytes(svg, font_files=[str(file.resolve()) for file in Files.Fonts.all], width=width, height=height)
 
     if timings:
         timings.stop("render")
