@@ -10,9 +10,30 @@ class StartupMode(Enum):
     DEVELOPMENT = "Development"
 
 class Startup:
+    # The commit the working directory is checked out at, or "unknown".
+    # safe.directory is given on the command line because the repository is
+    # owned by another user than the server in the container (root), and git
+    # refuses such a repository ("dubious ownership") without it.
+    @staticmethod
+    def git_version() -> str:
+        git = Path("/usr/bin/git")
+        if not git.exists():
+            return "unknown"
+
+        base = Path.cwd()
+        try:
+            result = subprocess.run([str(git), "-c", f"safe.directory={base}", "rev-parse", "--short", "HEAD"], text=True, capture_output=True, cwd=base, timeout=10)
+        except (OSError, subprocess.SubprocessError):
+            return "unknown"
+
+        version = result.stdout.strip()
+        if result.returncode != 0 or not version:
+            return "unknown"
+        return version
+
     id: FWID = FWID()
     mode: StartupMode = StartupMode.DEVELOPMENT if os.environ.get("WEBSITE_DEV") == "1" else StartupMode.PRODUCTION
-    version: str = os.environ.get("WEBSITE_VERSION") or (subprocess.run(["/usr/bin/git", "rev-parse", "--short", "HEAD"], text=True, capture_output=True, cwd=Path.cwd()).stdout.strip() if Path("/usr/bin/git").exists() else "unknown")
+    version: str = os.environ.get("WEBSITE_VERSION") or git_version()
 
 class Directories:
     base = Path.cwd()

@@ -46,3 +46,13 @@
 ## 依存関係の下限
 
 `akikaze>=0.2.0`、`soyokaze>=1.1.0` を求めます。移行で使う機能(`--workers`、`--fd`、`--uds-mode`、`--forwarded-allow-ips`、`--no-server-header`、`Server.adopt`、`ServerConfig.server_header` など)は、このバージョンで入りました。移行の作業中は `[tool.uv.sources]` で隣のチェックアウト(`../akikaze`、`../soyokaze/ports/python`)から入れていましたが、Docker イメージを作れない(ビルドコンテキストにチェックアウトがない)ため、リリース後に外しました。
+
+## 最小化とバンドル
+
+ミドルウェアは、HTML・CSS・JavaScript・SVG・JSON のうち `Minifier.max_filesize`(32 KiB)以下のレスポンスを、送るたびに最小化します(結果は `lru_cache` で再利用)。上限は、大きな本文の最小化とキャッシュのキーのハッシュ計算を毎リクエスト行わないためのものです。
+
+`/assets/script.js`・`/assets/style.css`・テーマはこの上限を超える(または超えうる)ため、バンドラー(`Bundler`)が組み立てた時点で `Minifier.text()` で最小化し、その結果を元ファイルの更新日時・サイズと一緒にキャッシュします。最小化は元ファイルが変わったときだけ行われます。上限を引き上げる案は、毎リクエストの計算と、大きな文字列を最大128個保持するメモリの消費が増えるため採りませんでした。最小化に失敗した場合は、最小化しないバンドルを返します。
+
+## バージョン
+
+`/api/v1/status` の `startup.version` は、`WEBSITE_VERSION` があればその値、なければ `git rev-parse --short HEAD` の結果です。コンテナではサーバーが root で動き、マウントした `.git` はホストの利用者の持ち物なので、git は「dubious ownership」として拒否します。そのため `-c safe.directory=<作業ディレクトリ>` をコマンドラインで渡します(`--global` の設定はイメージに書き込めないため使いません)。取得できない場合は `unknown` になります。

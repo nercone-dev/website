@@ -71,3 +71,13 @@ class Minifier:
             return cls.minify(body, content_type)
         except Exception:
             return body
+
+    # Minifies text of any size, for content built once and then cached (such
+    # as a bundle), which the per-response size limit of apply() would skip.
+    # The text is returned unchanged if it cannot be minified.
+    @classmethod
+    def text(cls, content: str, content_type: str) -> str:
+        try:
+            return cls.minify(content.encode("utf-8"), content_type).decode("utf-8")
+        except Exception:
+            return content

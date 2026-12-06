@@ -1,13 +1,16 @@
 import re
 import posixpath
 from pathlib import Path
-from typing import Optional, Dict, List, Set, Tuple
+from typing import Callable, Optional, Dict, List, Set, Tuple
 
 class Bundler:
-    def __init__(self, entry: Path, output: Path, root: Path) -> None:
+    # transform, if given, is applied to every built bundle (to minify it, for
+    # example) and its result is cached with it, so it runs once per change.
+    def __init__(self, entry: Path, output: Path, root: Path, transform: Optional[Callable[[str], str]] = None) -> None:
         self.entry = entry
         self.output = output
         self.root = root.resolve()
+        self.transform = transform
         self.cache: Optional[Tuple[Dict[Path, Tuple[int, int]], str]] = None
 
     @staticmethod
@@ -26,6 +29,8 @@ class Bundler:
 
         dependencies = {}
         content = self.render(dependencies)
+        if self.transform is not None:
+            content = self.transform(content)
         self.cache = (dependencies, content)
         return content
 

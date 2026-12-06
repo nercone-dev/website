@@ -3,7 +3,7 @@ import asyncio
 from akikaze import Akikaze, HTTPException, Request
 from soyokaze import Response, PlainTextResponse, JSONResponse
 
-from .helpers import add_report_route, Counter, MimeTypes, CSSBundler, JSBundler, SystemInfo
+from .helpers import add_report_route, Counter, MimeTypes, Minifier, CSSBundler, JSBundler, SystemInfo
 from .resolver import resolve_static
 from .renderer import render_thumbnail_png, render_error_page, default_response, file_response
 from .constants import Startup, Directories, Files
@@ -14,9 +14,17 @@ MimeTypes.load()
 app = Akikaze()
 app.add_middleware(Middleware())
 
-css_bundler = CSSBundler(Files.Bundles.css_entry, Files.Bundles.css_output, Directories.assets)
-js_bundler  = JSBundler(Files.Bundles.js_entry, Files.Bundles.js_output, Directories.assets)
-theme_bundlers = {path.stem: CSSBundler(path, path, Directories.assets) for path in Files.Bundles.themes}
+# Bundles are larger than Minifier.max_filesize, so they are minified when
+# built instead of in the middleware.
+def minify_css_bundle(content: str) -> str:
+    return Minifier.text(content, "text/css")
+
+def minify_js_bundle(content: str) -> str:
+    return Minifier.text(content, "text/javascript")
+
+css_bundler = CSSBundler(Files.Bundles.css_entry, Files.Bundles.css_output, Directories.assets, transform=minify_css_bundle)
+js_bundler  = JSBundler(Files.Bundles.js_entry, Files.Bundles.js_output, Directories.assets, transform=minify_js_bundle)
+theme_bundlers = {path.stem: CSSBundler(path, path, Directories.assets, transform=minify_css_bundle) for path in Files.Bundles.themes}
 system_info = SystemInfo()
 
 add_report_route(app, "/report", "DEFAULT")
