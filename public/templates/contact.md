@@ -10,7 +10,7 @@ description: 連絡先とその他のリンク
     <p>OpenPGP使えます (公開鍵は<a href="/public-keys/">ここから</a>)</p>
     <div class="flex font-size-small">
         <a href="/email/primary/" class="font-decoration-none">メイン (nercone@nercone.dev)</a>
-        <a href="/email/secondary/" class="font-decoration-none">サブ (nercone@nenaicone.dev)</a>
+        <a href="/email/secondary/" class="font-decoration-none">サブ (nenaicone@nercone.dev)</a>
         <a href="/email/tertiary/" class="font-decoration-none">バックアップ (nercone@proton.me)</a>
     </div>
 </section>
