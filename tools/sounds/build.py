@@ -13,12 +13,11 @@ from engine.audio import Encoder
 from engine.midi import MIDIFile
 from engine.mixer import Mixer
 from engine.score import Song
-from sources.mirai import Mirai
 from sources.zerc import Zerc
 from sources.zercone import Zercone
 
 class Builder:
-    songs: ClassVar[Dict[str, Type[Song]]] = {song.path(): song for song in (Zerc, Zercone, Mirai)}
+    songs: ClassVar[Dict[str, Type[Song]]] = {song.path(): song for song in (Zerc, Zercone)}
 
     default_output: ClassVar[Path] = Path(__file__).resolve().parents[2].joinpath("public", "static", "assets", "sounds")
     default_formats: ClassVar[List[str]] = [".flac", ".mp3"]
