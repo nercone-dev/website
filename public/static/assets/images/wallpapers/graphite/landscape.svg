@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="_レイヤー_1" data-name="レイヤー 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2560 1280">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #404040;
+      }
+
+      .cls-2 {
+        fill: #262626;
+      }
+
+      .cls-3 {
+        opacity: .5;
+      }
+
+      .cls-4 {
+        fill: #333;
+      }
+
+      .cls-5 {
+        fill: #1a1a1a;
+      }
+    </style>
+  </defs>
+  <rect width="2560" height="1280"/>
+  <g>
+    <polygon class="cls-5" points="2560 856 0 0 0 1280 1280 1280 2560 0 2560 1280 1895.11 1280 2560 856"/>
+    <polygon class="cls-2" points="0 856 2560 0 2560 1280 1280 1280 0 0 0 1280 664.89 1280 0 856"/>
+    <polygon class="cls-4" points="0 424 2560 1280 2560 0 1280 0 0 1280 0 0 664.89 0 0 424"/>
+    <polygon class="cls-1" points="2560 424 0 1280 0 0 1280 0 2560 1280 2560 0 1895.11 0 2560 424"/>
+  </g>
+  <g class="cls-3">
+    <polygon class="cls-5" points="0 424 2560 1280 2560 0 1280 0 0 1280 0 0 664.89 0 0 424"/>
+    <polygon class="cls-2" points="2560 424 0 1280 0 0 1280 0 2560 1280 2560 0 1895.11 0 2560 424"/>
+    <polygon class="cls-4" points="2560 856 0 0 0 1280 1280 1280 2560 0 2560 1280 1895.11 1280 2560 856"/>
+    <polygon class="cls-1" points="0 856 2560 0 2560 1280 1280 1280 0 0 0 1280 664.89 1280 0 856"/>
+  </g>
+  <polygon class="cls-2" points="1460 670.37 1100 550 1100 730 1280 730 1460 550 1460 730 1366.5 730 1460 670.37"/>
+</svg>
