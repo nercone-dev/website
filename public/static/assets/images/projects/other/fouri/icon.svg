@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="_レイヤー_1" data-name="レイヤー 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <style>
+      .cls-1 {
+        opacity: .25;
+      }
+
+      .cls-1, .cls-2, .cls-3, .cls-4 {
+        fill: #fff;
+      }
+
+      .cls-2, .cls-5 {
+        opacity: .5;
+      }
+
+      .cls-3 {
+        opacity: .75;
+      }
+
+      .cls-5, .cls-6 {
+        fill: #1a1a1a;
+      }
+    </style>
+  </defs>
+  <rect class="cls-6" width="1024" height="1024"/>
+  <rect class="cls-1" x="64" y="448" width="512" height="512"/>
+  <rect class="cls-2" x="448" y="448" width="512" height="512"/>
+  <rect class="cls-3" x="448" y="64" width="512" height="512"/>
+  <rect class="cls-4" x="64" y="64" width="512" height="512"/>
+  <polygon class="cls-5" points="64 576 64 448 448 64 576 64 64 576"/>
+</svg>
