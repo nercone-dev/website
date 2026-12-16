@@ -4,8 +4,8 @@ description: The palette, brightness, opacity, JIS safety colors, colors by purp
 base: design
 extra_imports: <link rel="stylesheet" href="https://assets.nercone.dev/pages/design/swatches.css">
 ---
-{%- set hues = ["red", "orange", "yellow", "green", "cyan", "sky", "blue", "purple", "pink"] -%}
-{%- set hue_values = {"red": 0, "orange": 25, "yellow": 50, "green": 155, "cyan": 190, "sky": 210, "blue": 230, "purple": 270, "pink": 320} -%}
+{%- set hues = ["red", "orange", "yellow", "green", "cyan", "blue", "purple", "pink"] -%}
+{%- set hue_values = {"red": "oklch(76% 0.26 25)", "orange": "oklch(79% 0.19 50)", "yellow": "oklch(80% 0.14 100)", "green": "oklch(79% 0.14 150)", "cyan": "oklch(78% 0.10 220)", "blue": "oklch(73% 0.14 260)", "purple": "oklch(73% 0.14 290)", "pink": "oklch(76% 0.14 360)"} -%}
 {%- set jis = ["white", "black", "red", "red-yellow", "yellow", "green", "blue", "red-purple"] -%}
 {%- macro format_control(name) -%}
 <div class="palette-header script-only">
@@ -44,18 +44,18 @@ extra_imports: <link rel="stylesheet" href="https://assets.nercone.dev/pages/des
 <noscript><p>JavaScript is required to copy the swatches.</p></noscript>
 
 <h2>Base colors</h2>
-<p>Every palette starts from one of these. The hues are <code>hwb()</code> colors with a whiteness of 20% and no blackness; only the angle differs.</p>
+<p>Every palette starts from one of these. The hues are <code>oklch()</code> colors, and <code>black</code>, <code>grey</code>, and <code>white</code> are <code>rgb()</code> colors.</p>
 <div class="table-scroll">
     <table>
         <thead>
             <tr><th>Variable</th><th>Value</th></tr>
         </thead>
         <tbody>
-            <tr><td><code>--color-black</code></td><td><code>hwb(0 0% 100%)</code></td></tr>
-            <tr><td><code>--color-white</code></td><td><code>hwb(0 100% 0%)</code></td></tr>
-            <tr><td><code>--color-grey</code></td><td><code>hwb(0 50% 50%)</code></td></tr>
+            <tr><td><code>--color-black</code></td><td><code>rgb(0% 0% 0%)</code></td></tr>
+            <tr><td><code>--color-white</code></td><td><code>rgb(100% 100% 100%)</code></td></tr>
+            <tr><td><code>--color-grey</code></td><td><code>rgb(50% 50% 50%)</code></td></tr>
             {%- for hue in hues %}
-            <tr><td><code class="fg-color-{{ hue }}-bright">--color-{{ hue }}</code></td><td><code>hwb({{ hue_values[hue] }} 20% 0%)</code></td></tr>
+            <tr><td><code class="fg-color-{{ hue }}-bright">--color-{{ hue }}</code></td><td><code>{{ hue_values[hue] }}</code></td></tr>
             {%- endfor %}
             <tr><td><code>--color-stark</code></td><td>Set by the theme: <code>--color-white</code> in dark themes, <code>--color-black</code> in light themes</td></tr>
         </tbody>
@@ -211,16 +211,16 @@ extra_imports: <link rel="stylesheet" href="https://assets.nercone.dev/pages/des
 <h2>Swatch</h2>
 <p>The swatches on this page are a component. <code>swatch</code> shows <code>--swatch-color</code> above its content, over a checkerboard that shows transparency. <code>swatch-compact</code> is smaller and centered.</p>
 <div class="flex demo-wrap">
-    <div class="swatch" data-swatch="--color-sky-bright"><span>div.swatch</span></div>
-    <button class="swatch" type="button" data-swatch="--color-sky-opacity-50"><span>button.swatch</span></button>
-    <button class="swatch swatch-compact" type="button" data-swatch="--color-sky-dark"><span>compact</span></button>
-    <button class="swatch" type="button" data-swatch="--color-sky-normal" disabled><span>disabled</span></button>
+    <div class="swatch" data-swatch="--color-blue-bright"><span>div.swatch</span></div>
+    <button class="swatch" type="button" data-swatch="--color-blue-opacity-50"><span>button.swatch</span></button>
+    <button class="swatch swatch-compact" type="button" data-swatch="--color-blue-dark"><span>compact</span></button>
+    <button class="swatch" type="button" data-swatch="--color-blue-normal" disabled><span>disabled</span></button>
 </div>
-<p>With <code>swatch.js</code>, clicking an element with <code>data-swatch="--color-…"</code> copies that color and shows a toast. The nearest <code>data-swatch-format</code> on it or an ancestor chooses the format: <code>variable</code> (<code>var(--color-…)</code>, the default), <code>rgb</code>, or <code>hex</code>. <code>rgb</code> and <code>hex</code> are computed in sRGB from the element, so they follow the theme; colors outside sRGB cannot be copied as them.</p>
-<pre><code>.sky { --swatch-color: var(--color-sky-bright); }
+<p>With <code>swatch.js</code>, clicking an element with <code>data-swatch="--color-…"</code> copies that color and shows a toast. The nearest <code>data-swatch-format</code> on it or an ancestor chooses the format: <code>variable</code> (<code>var(--color-…)</code>, the default), <code>rgb</code>, or <code>hex</code>. <code>rgb</code> and <code>hex</code> are computed in sRGB from the element, so they follow the theme; colors outside the sRGB gamut are clipped to it, as the screen shows them.</p>
+<pre><code>.blue { --swatch-color: var(--color-blue-bright); }
 
 &lt;div data-swatch-format="hex"&gt;
-    &lt;button class="swatch sky" type="button" data-swatch="--color-sky-bright"&gt;&lt;span&gt;sky-bright&lt;/span&gt;&lt;/button&gt;
+    &lt;button class="swatch blue" type="button" data-swatch="--color-blue-bright"&gt;&lt;span&gt;blue-bright&lt;/span&gt;&lt;/button&gt;
 &lt;/div&gt;</code></pre>
 <pre><code>const swatch = window.nercone.get('swatch');
 await swatch.copy(element);        // true when copied

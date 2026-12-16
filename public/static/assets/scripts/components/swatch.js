@@ -96,10 +96,12 @@
             return color;
         }
 
-        // Parses the computed value of a color in sRGB: rgb(), rgba() and color(srgb ...).
-        // Anything else (such as color(display-p3 ...) or oklch()) returns null instead of a guess.
+        // Parses the computed value of a color and converts it to sRGB, clipping
+        // channels outside the sRGB gamut as the screen does. Accepts rgb(), rgba(),
+        // color(srgb ...), oklab(), and oklch(); anything else (such as
+        // color(display-p3 ...) or hsl()) returns null instead of a guess.
         static parse(value) {
-            const match = /^(rgba?|color)\(([^()]*)\)$/i.exec(value.trim());
+            const match = /^(rgba?|color|oklab|oklch)\(([^()]*)\)$/i.exec(value.trim());
             if (!match) return null;
             const name = match[1].toLowerCase();
             let tokens = match[2].trim().split(/[\s,/]+/).filter(Boolean);
@@ -110,16 +112,62 @@
             }
             if (tokens.length !== 3 && tokens.length !== 4) return null;
 
-            const [red, green, blue] = tokens.slice(0, 3).map(token => Swatch.parseComponent(token, scale) / scale * 255);
             const alpha = tokens.length === 4 ? Swatch.parseComponent(tokens[3], 1) : 1;
-            if (![red, green, blue, alpha].every(Number.isFinite)) return null;
+            const channels = name === 'oklab' || name === 'oklch'
+                ? Swatch.parseOklab(tokens, name === 'oklch')
+                : tokens.slice(0, 3).map(token => Swatch.parseComponent(token, scale) / scale * 255);
+            if (![...channels, alpha].every(Number.isFinite)) return null;
             const { clamp } = window.nercone.Numbers;
             return {
-                red:   clamp(red,   0, 255),
-                green: clamp(green, 0, 255),
-                blue:  clamp(blue,  0, 255),
+                red:   clamp(channels[0], 0, 255),
+                green: clamp(channels[1], 0, 255),
+                blue:  clamp(channels[2], 0, 255),
                 alpha: clamp(alpha, 0, 1)
             };
+        }
+
+        // Converts the first three tokens of oklab() or oklch() to sRGB channels
+        // from 0 to 255. Percentages follow the spec reference ranges: 100% is 1
+        // for the lightness and 0.4 for a, b, and C. Linear values outside the
+        // gamut are clipped before the transfer function, which is the clipping
+        // the screen applies. A fourth token, the alpha, is ignored here.
+        static parseOklab(tokens, isLch) {
+            const lightness = Swatch.parseComponent(tokens[0], 1);
+            const aOrC = Swatch.parseComponent(tokens[1], 0.4); // a in oklab(), C in oklch()
+            let a = aOrC;
+            let b = aOrC;
+            if (isLch) {
+                const hue = Swatch.parseAngle(tokens[2]) * Math.PI / 180;
+                a = aOrC * Math.cos(hue);
+                b = aOrC * Math.sin(hue);
+            } else {
+                b = Swatch.parseComponent(tokens[2], 0.4);
+            }
+            const l = (lightness + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+            const m = (lightness - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+            const s = (lightness - 0.0894841775 * a - 1.2914855480 * b) ** 3;
+            return [
+                 4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+                -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+                -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s
+            ].map(value => {
+                const clipped = Math.min(1, Math.max(0, value));
+                return (clipped <= 0.0031308 ? 12.92 * clipped : 1.055 * clipped ** (1 / 2.4) - 0.055) * 255;
+            });
+        }
+
+        // Parses an angle token to degrees: none, a number, or deg, grad, rad, turn.
+        static parseAngle(token) {
+            if (token.toLowerCase() === 'none') return 0;
+            const match = /^([-+]?[\d.]+(?:e[-+]?\d+)?)(deg|grad|rad|turn)?$/i.exec(token);
+            if (!match) return NaN;
+            const value = Number(match[1]);
+            switch (match[2]?.toLowerCase()) {
+                case 'grad': return value * 0.9;
+                case 'rad':  return value * 180 / Math.PI;
+                case 'turn': return value * 360;
+                default:     return value;
+            }
         }
 
         static parseComponent(token, scale) {

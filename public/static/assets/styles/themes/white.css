@@ -14,9 +14,9 @@
     --color-border:     var(--color-black-opacity-10);
     --color-border-alt: var(--color-black-opacity-15);
 
-    --color-information-dark:   var(--color-sky-dark);
-    --color-information-normal: var(--color-sky-normal);
-    --color-information-bright: var(--color-sky-55);
+    --color-information-dark:   var(--color-blue-dark);
+    --color-information-normal: var(--color-blue-normal);
+    --color-information-bright: var(--color-blue-55);
 
     --color-success-dark:   var(--color-green-dark);
     --color-success-normal: var(--color-green-normal);
@@ -32,9 +32,9 @@
 
     /* GitHub Markdown */
 
-    --color-note-dark:   var(--color-sky-dark);
-    --color-note-normal: var(--color-sky-normal);
-    --color-note-bright: var(--color-sky-55);
+    --color-note-dark:   var(--color-blue-dark);
+    --color-note-normal: var(--color-blue-normal);
+    --color-note-bright: var(--color-blue-55);
 
     --color-tip-dark:   var(--color-green-dark);
     --color-tip-normal: var(--color-green-normal);
@@ -42,7 +42,7 @@
 
     --color-important-dark:   var(--color-purple-dark);
     --color-important-normal: var(--color-purple-normal);
-    --color-important-bright: var(--color-purple-75);
+    --color-important-bright: var(--color-purple-60);
 
     --color-caution-dark:   var(--color-red-dark);
     --color-caution-normal: var(--color-red-normal);
