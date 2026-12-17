@@ -9,18 +9,6 @@
       }
 
       .cls-3 {
-        font-size: 12px;
-      }
-
-      .cls-3, .cls-2, .cls-4, .cls-5 {
-        fill: #fff;
-      }
-
-      .cls-2 {
-        font-size: 96px;
-      }
-
-      .cls-6 {
         font-family: NerconeSansCJKVariable-SemiBold, 'Nercone Sans CJK Variable';
         font-variation-settings: 'opsz' 14, 'wght' 600;
         font-weight: 600;
@@ -32,8 +20,24 @@
         font-variation-settings: 'opsz' 14, 'wght' 400;
       }
 
-      .cls-7 {
-        fill: #39f;
+      .cls-4, .cls-5, .cls-2 {
+        fill: #95beff;
+      }
+
+      .cls-6 {
+        font-size: 12px;
+      }
+
+      .cls-6, .cls-7 {
+        fill: #72a7ff;
+      }
+
+      .cls-8 {
+        fill: #283e63;
+      }
+
+      .cls-9 {
+        fill: #1a1a1a;
       }
 
       .cls-5 {
@@ -43,15 +47,15 @@
         opacity: .75;
       }
 
-      .cls-8 {
-        fill: #1a1a1a;
+      .cls-2 {
+        font-size: 96px;
       }
     </style>
   </defs>
   <rect class="cls-8" width="1280" height="640"/>
   <g>
     <rect class="cls-7" x="960" width="320" height="640"/>
-    <polyline class="cls-8" points="1210 335.19 1030 275 1030 365 1120 365 1210 275 1210 365 1163.25 365"/>
+    <polyline class="cls-9" points="1210 335.19 1030 275 1030 365 1120 365 1210 275 1210 365 1163.25 365"/>
   </g>
   <text class="cls-2" transform="translate(123.98 329.97)"><tspan x="0" y="0">NPROC</tspan></text>
   <text class="cls-4" transform="translate(127.81 382.64)"><tspan x="0" y="0">__DESCRIPTION__</tspan></text>
@@ -61,7 +65,7 @@
       <rect class="cls-8" x="1027" y="227" width="186" height="186"/>
       <path class="cls-8" d="M1210,230v180h-180v-180h180M1216,224h-192v192h192v-192h0Z"/>
     </g>
-    <text class="cls-3" transform="translate(1072.79 383.83)"><tspan class="cls-1" x="0" y="0">NPROC</tspan><tspan class="cls-6" x="42.93" y="0" xml:space="preserve"> C1 Basic</tspan></text>
+    <text class="cls-6" transform="translate(1072.79 383.83)"><tspan class="cls-1" x="0" y="0">NPROC</tspan><tspan class="cls-3" x="42.93" y="0" xml:space="preserve"> C1 Basic</tspan></text>
     <polyline class="cls-7" points="1165 327.59 1075 297.5 1075 342.5 1120 342.5 1165 297.5 1165 342.5 1141.62 342.5"/>
   </g>
 </svg>

@@ -37,24 +37,20 @@
         letter-spacing: -.02em;
       }
 
-      .cls-6, .cls-32 {
+      .cls-30, .cls-32, .cls-33 {
+        fill: #d3bf46;
+      }
+
+      .cls-6, .cls-34 {
         letter-spacing: -.01em;
       }
 
-      .cls-7, .cls-33 {
+      .cls-7, .cls-35 {
         letter-spacing: -.02em;
       }
 
       .cls-8, .cls-20 {
         letter-spacing: -.02em;
-      }
-
-      .cls-34, .cls-30, .cls-35 {
-        fill: #fd3;
-      }
-
-      .cls-34, .cls-36 {
-        letter-spacing: 0em;
       }
 
       .cls-16 {
@@ -68,11 +64,11 @@
         font-size: 20px;
       }
 
-      .cls-17, .cls-23, .cls-37, .cls-14 {
+      .cls-17, .cls-23, .cls-36, .cls-14 {
         opacity: .5;
       }
 
-      .cls-38 {
+      .cls-37 {
         fill: #0d0d0d;
       }
 
@@ -92,22 +88,26 @@
         font-size: 16px;
       }
 
-      .cls-39 {
+      .cls-38 {
         fill: #262626;
       }
 
-      .cls-25, .cls-40, .cls-15 {
+      .cls-25, .cls-39, .cls-15 {
         letter-spacing: .02em;
       }
 
-      .cls-41 {
+      .cls-40 {
         opacity: .75;
       }
 
-      .cls-42 {
+      .cls-41 {
         fill: none;
         stroke: #fff;
         stroke-width: 2px;
+      }
+
+      .cls-33, .cls-42 {
+        letter-spacing: 0em;
       }
 
       .cls-43 {
@@ -173,13 +173,13 @@
   </defs>
   <rect width="1920" height="1080"/>
   <text class="cls-18" transform="translate(63.59 110.44)"><tspan x="0" y="0">FiR</tspan><tspan class="cls-53" x="96.97" y="0">S</tspan><tspan x="138.41" y="0">TBO</tspan><tspan class="cls-49" x="272.81" y="0">O</tspan><tspan x="320.09" y="0">T</tspan></text>
-  <text class="cls-1" transform="translate(63.66 170.22)"><tspan x="0" y="0">Pl</tspan><tspan class="cls-36" x="21.14" y="0">e</tspan><tspan x="35.37" y="0">ase select E</tspan><tspan class="cls-32" x="171.46" y="0">n</tspan><tspan x="185.29" y="0">vi</tspan><tspan class="cls-31" x="204.59" y="0">r</tspan><tspan x="213.22" y="0">onment f</tspan><tspan class="cls-31" x="314.47" y="0">r</tspan><tspan x="323.11" y="0">om </tspan><tspan class="cls-48" x="365.27" y="0">f</tspan><tspan x="373.45" y="0">oll</tspan><tspan class="cls-33" x="399.47" y="0">o</tspan><tspan x="413.43" y="0">wing list </tspan><tspan class="cls-54" x="513.42" y="0">t</tspan><tspan x="521.04" y="0">o Boot</tspan></text>
+  <text class="cls-1" transform="translate(63.66 170.22)"><tspan x="0" y="0">Pl</tspan><tspan class="cls-42" x="21.14" y="0">e</tspan><tspan x="35.37" y="0">ase select E</tspan><tspan class="cls-34" x="171.46" y="0">n</tspan><tspan x="185.29" y="0">vi</tspan><tspan class="cls-31" x="204.59" y="0">r</tspan><tspan x="213.22" y="0">onment f</tspan><tspan class="cls-31" x="314.47" y="0">r</tspan><tspan x="323.11" y="0">om </tspan><tspan class="cls-48" x="365.27" y="0">f</tspan><tspan x="373.45" y="0">oll</tspan><tspan class="cls-35" x="399.47" y="0">o</tspan><tspan x="413.43" y="0">wing list </tspan><tspan class="cls-54" x="513.42" y="0">t</tspan><tspan x="521.04" y="0">o Boot</tspan></text>
   <g>
     <path class="cls-55" d="M1856,236v128H64v-128h1792M1857,235H63v130h1794v-130h0Z"/>
     <text class="cls-16" transform="translate(98.69 292.22)"><tspan x="0" y="0">NecOS 1</tspan><tspan class="cls-44" x="128.48" y="0">.0.</tspan><tspan x="165.97" y="0">0</tspan></text>
-    <text class="cls-13" transform="translate(101.27 329.99)"><tspan x="0" y="0">NVMe M.2 SSD</tspan><tspan class="cls-37" x="145.97" y="0" xml:space="preserve"> / </tspan><tspan x="164.42" y="0">UNFS </tspan><tspan class="cls-37" x="224.64" y="0">/ </tspan><tspan x="237.47" y="0">u</tspan><tspan class="cls-28" x="249.3" y="0">K</tspan><tspan x="261.94" y="0">e</tspan><tspan class="cls-40" x="273.6" y="0">r</tspan><tspan x="281.45" y="0">nel 1</tspan><tspan class="cls-43" x="323.53" y="0">.0.</tspan><tspan x="346.14" y="0">0</tspan><tspan class="cls-37" x="358.76" y="0" xml:space="preserve"> / </tspan><tspan x="377.22" y="0">NecOS 1</tspan><tspan class="cls-43" x="457.26" y="0">.0.</tspan><tspan x="479.87" y="0">0 &quot;Hello, </tspan><tspan class="cls-29" x="567.02" y="0">W</tspan><tspan x="585.71" y="0">o</tspan><tspan class="cls-40" x="597.71" y="0">r</tspan><tspan x="605.55" y="0">ld!&quot;</tspan></text>
+    <text class="cls-13" transform="translate(101.27 329.99)"><tspan x="0" y="0">NVMe M.2 SSD</tspan><tspan class="cls-36" x="145.97" y="0" xml:space="preserve"> / </tspan><tspan x="164.42" y="0">UNFS </tspan><tspan class="cls-36" x="224.64" y="0">/ </tspan><tspan x="237.47" y="0">u</tspan><tspan class="cls-28" x="249.3" y="0">K</tspan><tspan x="261.94" y="0">e</tspan><tspan class="cls-39" x="273.6" y="0">r</tspan><tspan x="281.45" y="0">nel 1</tspan><tspan class="cls-43" x="323.53" y="0">.0.</tspan><tspan x="346.14" y="0">0</tspan><tspan class="cls-36" x="358.76" y="0" xml:space="preserve"> / </tspan><tspan x="377.22" y="0">NecOS 1</tspan><tspan class="cls-43" x="457.26" y="0">.0.</tspan><tspan x="479.87" y="0">0 &quot;Hello, </tspan><tspan class="cls-29" x="567.02" y="0">W</tspan><tspan x="585.71" y="0">o</tspan><tspan class="cls-39" x="597.71" y="0">r</tspan><tspan x="605.55" y="0">ld!&quot;</tspan></text>
     <g>
-      <rect class="cls-39" x="1728" y="236" width="64" height="128"/>
+      <rect class="cls-38" x="1728" y="236" width="64" height="128"/>
       <g>
         <circle class="cls-24" cx="1760" cy="300" r="2"/>
         <circle class="cls-24" cx="1774" cy="300" r="2"/>
@@ -189,8 +189,8 @@
     <g>
       <rect class="cls-55" x="1792" y="236" width="64" height="128"/>
       <g>
-        <line class="cls-42" x1="1808" y1="300" x2="1840" y2="300"/>
-        <polyline class="cls-42" points="1824 284 1840 300 1824 316"/>
+        <line class="cls-41" x1="1808" y1="300" x2="1840" y2="300"/>
+        <polyline class="cls-41" points="1824 284 1840 300 1824 316"/>
       </g>
       <text class="cls-11" transform="translate(1815.03 350.11)"><tspan x="0" y="0">5s</tspan></text>
     </g>
@@ -198,9 +198,9 @@
   <g>
     <path class="cls-56" d="M1856,396v128H64v-128h1792M1857,395H63v130h1794v-130h0Z"/>
     <text class="cls-16" transform="translate(98.69 452.22)"><tspan class="cls-47" x="0" y="0">F</tspan><tspan x="17.7" y="0">edo</tspan><tspan class="cls-51" x="75.61" y="0">r</tspan><tspan x="87.84" y="0">a 45 Be</tspan><tspan class="cls-57" x="203.19" y="0">t</tspan><tspan x="214.23" y="0">a</tspan></text>
-    <text class="cls-9" transform="translate(101.27 489.99)"><tspan class="cls-24" x="0" y="0">NVMe M.2 SSD</tspan><tspan class="cls-17" x="145.97" y="0" xml:space="preserve"> / </tspan><tspan class="cls-24" x="164.42" y="0">Bt</tspan><tspan class="cls-25" x="184.05" y="0">r</tspan><tspan class="cls-20" x="191.89" y="0">f</tspan><tspan class="cls-24" x="198.85" y="0">s</tspan><tspan class="cls-17" x="209.4" y="0" xml:space="preserve"> / </tspan><tspan class="cls-24" x="227.86" y="0">Linux </tspan><tspan class="cls-21" x="284.2" y="0">7</tspan><tspan class="cls-24" x="293.02" y="0">.2</tspan><tspan class="cls-19" x="310.98" y="0">.</tspan><tspan class="cls-24" x="315.01" y="0">12</tspan><tspan class="cls-17" x="335.34" y="0" xml:space="preserve"> / </tspan><tspan class="cls-22" x="353.8" y="0">F</tspan><tspan class="cls-24" x="364.81" y="0">edora 45</tspan><tspan class="cls-17" x="449.88" y="0" xml:space="preserve"> / </tspan><tspan class="cls-35" x="468.34" y="0">P</tspan><tspan class="cls-30" x="481.11" y="0">r</tspan><tspan class="cls-35" x="488.31" y="0">e-</tspan><tspan class="cls-30" x="509.17" y="0">r</tspan><tspan class="cls-35" x="516.37" y="0">el</tspan><tspan class="cls-34" x="532.87" y="0">e</tspan><tspan class="cls-35" x="544.73" y="0">ase</tspan></text>
+    <text class="cls-9" transform="translate(101.27 489.99)"><tspan class="cls-24" x="0" y="0">NVMe M.2 SSD</tspan><tspan class="cls-17" x="145.97" y="0" xml:space="preserve"> / </tspan><tspan class="cls-24" x="164.42" y="0">Bt</tspan><tspan class="cls-25" x="184.05" y="0">r</tspan><tspan class="cls-20" x="191.89" y="0">f</tspan><tspan class="cls-24" x="198.85" y="0">s</tspan><tspan class="cls-17" x="209.4" y="0" xml:space="preserve"> / </tspan><tspan class="cls-24" x="227.86" y="0">Linux </tspan><tspan class="cls-21" x="284.2" y="0">7</tspan><tspan class="cls-24" x="293.02" y="0">.2</tspan><tspan class="cls-19" x="310.98" y="0">.</tspan><tspan class="cls-24" x="315.01" y="0">12</tspan><tspan class="cls-17" x="335.34" y="0" xml:space="preserve"> / </tspan><tspan class="cls-22" x="353.8" y="0">F</tspan><tspan class="cls-24" x="364.81" y="0">edora 45</tspan><tspan class="cls-17" x="449.88" y="0" xml:space="preserve"> / </tspan><tspan class="cls-32" x="468.34" y="0">P</tspan><tspan class="cls-30" x="481.11" y="0">r</tspan><tspan class="cls-32" x="488.31" y="0">e-</tspan><tspan class="cls-30" x="509.17" y="0">r</tspan><tspan class="cls-32" x="516.37" y="0">el</tspan><tspan class="cls-33" x="532.87" y="0">e</tspan><tspan class="cls-32" x="544.73" y="0">ase</tspan></text>
     <g>
-      <rect class="cls-38" x="1728" y="396" width="64" height="128"/>
+      <rect class="cls-37" x="1728" y="396" width="64" height="128"/>
       <g>
         <circle class="cls-24" cx="1760" cy="460" r="2"/>
         <circle class="cls-24" cx="1774" cy="460" r="2"/>
@@ -210,17 +210,17 @@
     <g>
       <rect class="cls-56" x="1792" y="396" width="64" height="128"/>
       <g>
-        <line class="cls-42" x1="1808" y1="460" x2="1840" y2="460"/>
-        <polyline class="cls-42" points="1824 444 1840 460 1824 476"/>
+        <line class="cls-41" x1="1808" y1="460" x2="1840" y2="460"/>
+        <polyline class="cls-41" points="1824 444 1840 460 1824 476"/>
       </g>
     </g>
   </g>
   <g>
     <path class="cls-56" d="M1856,556v128H64v-128h1792M1857,555H63v130h1794v-130h0Z"/>
     <text class="cls-16" transform="translate(98.69 612.22)"><tspan x="0" y="0">Wind</tspan><tspan class="cls-31" x="79.19" y="0">o</tspan><tspan x="97.98" y="0">ws 11</tspan></text>
-    <text class="cls-13" transform="translate(101.27 649.99)"><tspan x="0" y="0">NVMe M.2 SSD</tspan><tspan class="cls-37" x="145.97" y="0" xml:space="preserve"> / </tspan><tspan x="164.42" y="0">NTFS</tspan><tspan class="cls-37" x="217.04" y="0" xml:space="preserve"> / </tspan><tspan x="235.5" y="0">Wind</tspan><tspan class="cls-33" x="284.11" y="0">o</tspan><tspan x="295.74" y="0">ws NT 1</tspan><tspan class="cls-43" x="370.03" y="0">0.</tspan><tspan x="387.39" y="0">0 </tspan><tspan class="cls-41" x="405.63" y="0">(22621)</tspan><tspan class="cls-37" x="477.35" y="0" xml:space="preserve"> / </tspan><tspan x="495.81" y="0">Wind</tspan><tspan class="cls-33" x="544.42" y="0">o</tspan><tspan x="556.05" y="0">ws 11 22H2</tspan></text>
+    <text class="cls-13" transform="translate(101.27 649.99)"><tspan x="0" y="0">NVMe M.2 SSD</tspan><tspan class="cls-36" x="145.97" y="0" xml:space="preserve"> / </tspan><tspan x="164.42" y="0">NTFS</tspan><tspan class="cls-36" x="217.04" y="0" xml:space="preserve"> / </tspan><tspan x="235.5" y="0">Wind</tspan><tspan class="cls-35" x="284.11" y="0">o</tspan><tspan x="295.74" y="0">ws NT 1</tspan><tspan class="cls-43" x="370.03" y="0">0.</tspan><tspan x="387.39" y="0">0 </tspan><tspan class="cls-40" x="405.63" y="0">(22621)</tspan><tspan class="cls-36" x="477.35" y="0" xml:space="preserve"> / </tspan><tspan x="495.81" y="0">Wind</tspan><tspan class="cls-35" x="544.42" y="0">o</tspan><tspan x="556.05" y="0">ws 11 22H2</tspan></text>
     <g>
-      <rect class="cls-38" x="1728" y="556" width="64" height="128"/>
+      <rect class="cls-37" x="1728" y="556" width="64" height="128"/>
       <g>
         <circle class="cls-24" cx="1760" cy="620" r="2"/>
         <circle class="cls-24" cx="1774" cy="620" r="2"/>
@@ -230,8 +230,8 @@
     <g>
       <rect class="cls-56" x="1792" y="556" width="64" height="128"/>
       <g>
-        <line class="cls-42" x1="1808" y1="620" x2="1840" y2="620"/>
-        <polyline class="cls-42" points="1824 604 1840 620 1824 636"/>
+        <line class="cls-41" x1="1808" y1="620" x2="1840" y2="620"/>
+        <polyline class="cls-41" points="1824 604 1840 620 1824 636"/>
       </g>
     </g>
   </g>

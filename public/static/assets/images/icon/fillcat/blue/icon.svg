@@ -3,14 +3,14 @@
   <defs>
     <style>
       .cls-1 {
-        fill: #39f;
+        fill: #283e63;
       }
 
       .cls-2 {
-        fill: #1a1a1a;
+        fill: #72a7ff;
       }
     </style>
   </defs>
-  <rect class="cls-1" width="1024" height="1024"/>
-  <polygon class="cls-2" points="872 572.75 152 332 152 692 512 692 872 332 872 692 685 692 872 572.75"/>
+  <rect class="cls-2" width="1024" height="1024"/>
+  <polygon class="cls-1" points="872 572.75 152 332 152 692 512 692 872 332 872 692 685 692 872 572.75"/>
 </svg>

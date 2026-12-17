@@ -3,14 +3,14 @@
   <defs>
     <style>
       .cls-1 {
-        fill: #39f;
+        fill: #283e63;
       }
 
       .cls-2 {
-        fill: #1a1a1a;
+        fill: #72a7ff;
       }
     </style>
   </defs>
-  <rect class="cls-1" width="384" height="384"/>
-  <polyline class="cls-2" points="327 214.78 57 124.5 57 259.5 192 259.5 327 124.5 327 259.5 256.88 259.5"/>
+  <rect class="cls-2" width="384" height="384"/>
+  <polyline class="cls-1" points="327 214.78 57 124.5 57 259.5 192 259.5 327 124.5 327 259.5 256.88 259.5"/>
 </svg>

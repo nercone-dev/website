@@ -3,28 +3,28 @@
   <defs>
     <style>
       .cls-1 {
-        fill: #93f;
-      }
-
-      .cls-2 {
         stroke-linecap: square;
       }
 
-      .cls-2, .cls-3 {
+      .cls-1, .cls-2 {
         fill: none;
-        stroke: #fff;
+        stroke: #000;
         stroke-miterlimit: 10;
         stroke-width: 64px;
       }
 
       .cls-3 {
+        fill: #a797f9;
+      }
+
+      .cls-2 {
         opacity: .75;
       }
     </style>
   </defs>
-  <rect class="cls-1" width="1024" height="1024"/>
+  <rect class="cls-3" width="1024" height="1024"/>
   <g>
-    <polyline class="cls-3" points="512 816 816 512 816 816"/>
-    <path class="cls-2" d="M208,208h424.52c67.71,0,101.62,81.86,53.74,129.74l-348.52,348.52c-47.88,47.88-13.97,129.74,53.74,129.74h424.52"/>
+    <polyline class="cls-2" points="512 816 816 512 816 816"/>
+    <path class="cls-1" d="M208,208h424.52c67.71,0,101.62,81.86,53.74,129.74l-348.52,348.52c-47.88,47.88-13.97,129.74,53.74,129.74h424.52"/>
   </g>
 </svg>

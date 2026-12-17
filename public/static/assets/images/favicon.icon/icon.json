@@ -1,15 +1,15 @@
 {
   "fill" : {
-    "solid" : "srgb:0.20000,0.60000,1.00000,1.00000"
+    "solid" : "srgb:0.44706,0.65490,1.00000,1.00000"
   },
   "groups" : [
     {
       "layers" : [
         {
           "fill" : {
-            "solid" : "srgb:0.10196,0.10196,0.10196,1.00000"
+            "solid" : "srgb:0.15686,0.24314,0.38824,1.00000"
           },
-          "glass" : false,
+          "glass" : true,
           "image-name" : "icon-transparent.png",
           "name" : "icon-transparent"
         }
