@@ -50,7 +50,6 @@
 ├── data/                      実行時データ(Git管理外): data/certs/ に証明書
 ├── tools/                     start.sh, update.sh, png2jxl.sh
 │   └── sounds/                サウンドの作曲とレンダリング
-├── .docs/                     開発者向けドキュメント
 └── .claude/launch.json        開発サーバー(website-dev)の起動定義
 ```
 
@@ -64,7 +63,6 @@
 - 起動コマンドは `nercone-website`(`website.__main__:main`)です。
     - 本番: Akikaze、4ワーカー(`--workers 4`)。ソケットは監督プロセスが一度だけ開き、各ワーカーが引き継ぎます。
     - 開発(`WEBSITE_DEV=1`): リロード有効(`--reload`)。
-    - 経緯と、Uvicorn+FastAPI からの移行で変わった点は `.docs/server.md` を参照してください。
 - 待ち受けは、TCP(`WEBSITE_TCP_HOST` / `WEBSITE_TCP_PORT`、既定 `0.0.0.0:8080`)と、`WEBSITE_UDS` を指定した場合はUNIXドメインソケット(モード `666`)の両方です。
 - `FORWARDED_ALLOW_IPS`(既定 `127.0.0.1`)に含まれる相手からの `X-Forwarded-For` / `X-Forwarded-Proto` だけを信じます(`request.remote()`)。`*` はUNIXドメインソケットの相手も含みます。
 - `/ping` はヘルスチェック用のエンドポイントです。
