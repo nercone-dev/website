@@ -1,0 +1,62 @@
+/* Toggle button: a button that stays pressed. Like the segmented control, a checkbox and a <span> go in a <label>. */
+
+.toggle-button {
+    position: relative;
+    display: inline-flex;
+
+    cursor: pointer;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+
+.toggle-button > input {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+    margin: 0;
+
+    opacity: 0;
+    appearance: none;
+    pointer-events: none;
+}
+
+.toggle-button > span {
+    color: var(--color-toggle-button-foreground);
+    background-color: var(--color-toggle-button-background);
+    border: solid 1px var(--color-toggle-button-border);
+
+    font-weight: var(--font-weight-medium);
+    line-height: 1.5;
+    text-align: center;
+    white-space: nowrap;
+
+    box-sizing: border-box;
+    padding: var(--toggle-button-padding, 8px 16px);
+
+    transition:
+        color            0.15s ease,
+        background-color 0.15s ease,
+        border-color     0.15s ease;
+}
+
+.toggle-button:hover > input:not(:checked, :disabled) + span {
+    background-color: var(--color-toggle-button-hover);
+}
+.toggle-button > input:checked + span {
+    color: var(--color-toggle-button-active-foreground);
+    background-color: var(--color-toggle-button-active-background);
+    border-color: var(--color-toggle-button-active-border);
+}
+.toggle-button > input:focus-visible + span {
+    outline: solid 1px var(--color-toggle-button-focus);
+    outline-offset: 2px;
+}
+
+.toggle-button:has(> input:disabled) {
+    cursor: not-allowed;
+}
+.toggle-button > input:disabled + span {
+    opacity: 0.5;
+}

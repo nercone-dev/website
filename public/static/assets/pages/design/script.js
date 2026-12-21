@@ -20,6 +20,8 @@
         // Lifecycle
         init() {
             this.sync();
+            const indeterminate = document.getElementById('checkbox-indeterminate');
+            if (indeterminate) indeterminate.indeterminate = true;
             if (this.abortController) return;
             this.abortController = new AbortController();
             const signal = this.abortController.signal;

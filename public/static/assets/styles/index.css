@@ -11,6 +11,7 @@
 @import "./components/block.css";
 @import "./components/button.css";
 @import "./components/chart.css";
+@import "./components/checkbox.css";
 @import "./components/code.css";
 @import "./components/cursor.css";
 @import "./components/description-list.css";
@@ -30,7 +31,9 @@
 @import "./components/stack-bar.css";
 @import "./components/stat.css";
 @import "./components/swatch.css";
+@import "./components/switch.css";
 @import "./components/table.css";
 @import "./components/textfield.css";
 @import "./components/toast.css";
+@import "./components/toggle-button.css";
 @import "./components/view-transition.css";

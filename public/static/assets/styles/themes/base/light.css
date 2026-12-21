@@ -131,6 +131,32 @@
     --color-slider-thumb: var(--color-foreground-alt);
     --color-slider-focus: var(--color-foreground-alt);
 
+    --color-checkbox-background:         var(--color-layer-alt);
+    --color-checkbox-border:             var(--color-border-alt);
+    --color-checkbox-hover-border:       color-mix(in srgb, var(--color-foreground) 40%, transparent);
+    --color-checkbox-checked-foreground: var(--color-button-primary-foreground);
+    --color-checkbox-checked-background: var(--color-button-primary-background);
+    --color-checkbox-checked-border:     var(--color-button-primary-border);
+    --color-checkbox-focus:              var(--color-foreground-alt);
+
+    --color-switch-background:         var(--color-layer-alt);
+    --color-switch-border:             var(--color-border-alt);
+    --color-switch-hover-border:       color-mix(in srgb, var(--color-foreground) 40%, transparent);
+    --color-switch-thumb:              var(--color-foreground-alt);
+    --color-switch-checked-background: var(--color-button-primary-background);
+    --color-switch-checked-border:     var(--color-button-primary-border);
+    --color-switch-checked-thumb:      var(--color-button-primary-foreground);
+    --color-switch-focus:              var(--color-foreground-alt);
+
+    --color-toggle-button-foreground:        var(--color-button-foreground);
+    --color-toggle-button-background:        var(--color-button-background);
+    --color-toggle-button-border:            var(--color-button-border);
+    --color-toggle-button-hover:             var(--color-white-opacity-15);
+    --color-toggle-button-active-foreground: var(--color-button-primary-foreground);
+    --color-toggle-button-active-background: var(--color-button-primary-background);
+    --color-toggle-button-active-border:     var(--color-button-primary-border);
+    --color-toggle-button-focus:             var(--color-foreground-alt);
+
     --color-table-foreground:        var(--color-foreground);
     --color-table-header-foreground: var(--color-foreground-alt);
     --color-table-header-background: var(--color-layer-alt);

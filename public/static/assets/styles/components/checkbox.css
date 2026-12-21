@@ -1,0 +1,107 @@
+/* Checkbox and radio button. The input is drawn by itself, so the label can be anywhere: put it in a <label> or point a <label for> at it. */
+
+.checkbox, .radio,
+:where(input[type="checkbox"]:not([role="switch"]), input[type="radio"]) {
+    color: var(--color-checkbox-checked-foreground);
+    background-color: var(--color-checkbox-background);
+    border: solid 1px var(--color-checkbox-border);
+    border-radius: 0;
+    outline: none;
+    appearance: none;
+    -webkit-appearance: none;
+
+    position: relative;
+    display: inline-block;
+    flex: none;
+
+    box-sizing: border-box;
+    width: var(--checkbox-size, 1.25em);
+    height: var(--checkbox-size, 1.25em);
+    margin: 0;
+    vertical-align: -0.25em;
+
+    cursor: pointer;
+
+    transition:
+        border-color     0.15s ease,
+        background-color 0.15s ease;
+}
+.radio, :where(input[type="radio"]) {
+    border-radius: 50%;
+}
+
+/* Mark: a check, a dash for the indeterminate state, and a dot for a radio button. */
+.checkbox::after, .radio::after,
+:where(input[type="checkbox"]:not([role="switch"]), input[type="radio"])::after {
+    content: "";
+    position: absolute;
+    box-sizing: border-box;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+.checkbox::after, :where(input[type="checkbox"]:not([role="switch"]))::after {
+    left: 50%;
+    top: 45%;
+    width: 30%;
+    height: 55%;
+    border: solid var(--color-checkbox-checked-foreground);
+    border-width: 0 2px 2px 0;
+    transform: translate(-50%, -50%) rotate(45deg);
+}
+.radio::after, :where(input[type="radio"])::after {
+    inset: 25%;
+    border-radius: 50%;
+    background-color: var(--color-checkbox-checked-foreground);
+}
+
+.checkbox:hover, .radio:hover,
+:where(input[type="checkbox"]:not([role="switch"]), input[type="radio"]):hover {
+    border-color: var(--color-checkbox-hover-border);
+}
+
+.checkbox:checked, .checkbox:indeterminate, .radio:checked,
+:where(input[type="checkbox"]:not([role="switch"]), input[type="radio"]):is(:checked, :indeterminate) {
+    background-color: var(--color-checkbox-checked-background);
+    border-color: var(--color-checkbox-checked-border);
+}
+.checkbox:checked::after, .checkbox:indeterminate::after, .radio:checked::after,
+:where(input[type="checkbox"]:not([role="switch"]), input[type="radio"]):is(:checked, :indeterminate)::after {
+    opacity: 1;
+}
+.checkbox:indeterminate::after, :where(input[type="checkbox"]:not([role="switch"])):indeterminate::after {
+    top: 50%;
+    width: 60%;
+    height: 0;
+    border-width: 0 0 2px 0;
+    transform: translate(-50%, -50%);
+}
+
+.checkbox:focus-visible, .radio:focus-visible,
+:where(input[type="checkbox"]:not([role="switch"]), input[type="radio"]):focus-visible {
+    outline: solid 1px var(--color-checkbox-focus);
+    outline-offset: 2px;
+}
+
+/* States */
+
+.checkbox[aria-invalid="true"], .radio[aria-invalid="true"],
+:where(input[type="checkbox"]:not([role="switch"]), input[type="radio"])[aria-invalid="true"] {
+    border-color: var(--color-error-normal);
+}
+
+.checkbox:disabled, .radio:disabled,
+:where(input[type="checkbox"]:not([role="switch"]), input[type="radio"]):disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* A label that holds an input: the whole label is clickable and lines up with it. */
+label:has(> :is(.checkbox, .radio, .switch, input[type="checkbox"], input[type="radio"])) {
+    display: inline-flex;
+    gap: 0.5em;
+    align-items: center;
+    cursor: pointer;
+}
+label:has(> :is(.checkbox, .radio, .switch, input[type="checkbox"], input[type="radio"]):disabled) {
+    cursor: not-allowed;
+}

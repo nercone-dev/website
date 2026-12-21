@@ -1,12 +1,12 @@
 ---
 title: Forms - Nercone Design
-description: Button, text field, dropdown, slider, and segmented control of Nercone Design.
+description: Button, text field, dropdown, slider, segmented control, checkbox, radio button, switch, and toggle button of Nercone Design.
 base: design
 ---
 
 <div class="hero">
     <h1>Forms</h1>
-    <p>Button, text field, dropdown, slider, and segmented control. Native form elements are styled without classes.</p>
+    <p>Button, text field, dropdown, slider, segmented control, checkbox, radio button, switch, and toggle button. Native form elements are styled without classes.</p>
 </div>
 
 <h2>Button</h2>
@@ -172,6 +172,45 @@ base: design
     &lt;label&gt;&lt;input type="radio" name="view" value="grid"&gt;&lt;span&gt;Grid&lt;/span&gt;&lt;/label&gt;
 &lt;/div&gt;</code></pre>
 
+<h2>Checkbox and radio button</h2>
+<p>Applies to <code>&lt;input type="checkbox"&gt;</code> and <code>&lt;input type="radio"&gt;</code>. Add the <code>checkbox</code> or <code>radio</code> class to other elements. A <code>&lt;label&gt;</code> that holds one is laid out in a line and can be clicked as a whole. No script is needed. The indeterminate state is set from a script with <code>input.indeterminate = true</code>.</p>
+<div class="layer">
+    <label><input type="checkbox" checked> Checked</label>
+    <label><input type="checkbox"> Unchecked</label>
+    <label><input type="checkbox" id="checkbox-indeterminate"> Indeterminate</label>
+    <label><input type="checkbox" aria-invalid="true"> Invalid (aria-invalid)</label>
+    <label><input type="checkbox" disabled checked> Disabled (disabled)</label>
+</div>
+<div class="layer" role="radiogroup" aria-label="Plan">
+    <label><input type="radio" name="radio-plan" value="free" checked> Free</label>
+    <label><input type="radio" name="radio-plan" value="standard"> Standard</label>
+    <label><input type="radio" name="radio-plan" value="enterprise" disabled> Enterprise (disabled)</label>
+</div>
+<p>Change the size with <code>--checkbox-size</code> (default <code>1.25em</code>) and the colors with <code>--color-checkbox-*</code>. Checked boxes use the primary button colors.</p>
+<pre><code>&lt;label&gt;&lt;input type="checkbox" name="agree"&gt; I agree&lt;/label&gt;
+&lt;label&gt;&lt;input type="radio" name="plan" value="free" checked&gt; Free&lt;/label&gt;</code></pre>
+
+<h2>Switch</h2>
+<p>Applies to <code>&lt;input type="checkbox" role="switch"&gt;</code>. Add the <code>switch</code> class to other elements. Use it for a setting that takes effect at once; use a checkbox for a value that is sent with a form.</p>
+<div class="layer">
+    <label><input type="checkbox" role="switch" checked> Notifications</label>
+    <label><input type="checkbox" role="switch"> Sounds</label>
+    <label><input type="checkbox" role="switch" aria-invalid="true"> Invalid (aria-invalid)</label>
+    <label><input type="checkbox" role="switch" disabled checked> Disabled (disabled)</label>
+</div>
+<p>Change the size with <code>--switch-width</code> (default <code>2.5em</code>) and <code>--switch-height</code> (default <code>1.25em</code>), and the colors with <code>--color-switch-*</code>.</p>
+<pre><code>&lt;label&gt;&lt;input type="checkbox" role="switch" checked&gt; Notifications&lt;/label&gt;</code></pre>
+
+<h2>Toggle button</h2>
+<p>A button that stays pressed. Put a checkbox and a <code>&lt;span&gt;</code> in a <code>&lt;label class="toggle-button"&gt;</code>. Like the segmented control, the checkbox stays focusable and readable by assistive technology, and the <code>&lt;span&gt;</code> is drawn. It needs no script.</p>
+<div class="flex demo-wrap">
+    <label class="toggle-button"><input type="checkbox" checked><span>Bold</span></label>
+    <label class="toggle-button"><input type="checkbox"><span>Italic</span></label>
+    <label class="toggle-button"><input type="checkbox" disabled><span>Disabled</span></label>
+</div>
+<p>Change the padding with <code>--toggle-button-padding</code> (default <code>8px 16px</code>) and the colors with <code>--color-toggle-button-*</code>.</p>
+<pre><code>&lt;label class="toggle-button"&gt;&lt;input type="checkbox"&gt;&lt;span&gt;Bold&lt;/span&gt;&lt;/label&gt;</code></pre>
+
 <h2>Example</h2>
 <form class="layer" data-demo="form">
     <b>Contact</b>
@@ -189,6 +228,7 @@ base: design
     <textarea id="form-message" rows="4" required></textarea>
     <label for="form-priority">Priority</label>
     <input id="form-priority" type="range" min="1" max="3" value="2">
+    <label><input type="checkbox" role="switch"> Send me a copy</label>
     <div class="flex">
         <button type="reset">Reset</button>
         <button class="button-primary" type="submit">Send</button>

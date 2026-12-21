@@ -1,0 +1,81 @@
+/* Switch: an <input type="checkbox" role="switch">. Add the switch class to other elements. */
+
+.switch, :where(input[type="checkbox"][role="switch"]) {
+    background-color: var(--color-switch-background);
+    border: solid 1px var(--color-switch-border);
+    border-radius: 0;
+    outline: none;
+    appearance: none;
+    -webkit-appearance: none;
+
+    position: relative;
+    display: inline-block;
+    flex: none;
+
+    box-sizing: border-box;
+    width: var(--switch-width, 2.5em);
+    height: var(--switch-height, 1.25em);
+    margin: 0;
+    vertical-align: -0.25em;
+
+    cursor: pointer;
+
+    transition:
+        border-color     0.15s ease,
+        background-color 0.15s ease;
+}
+
+.switch::after, :where(input[type="checkbox"][role="switch"])::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    left: 2px;
+    box-sizing: border-box;
+    aspect-ratio: 1;
+
+    background-color: var(--color-switch-thumb);
+
+    transition:
+        left             0.15s cubic-bezier(0.125,1,0.25,1),
+        transform        0.15s cubic-bezier(0.125,1,0.25,1),
+        background-color 0.15s ease;
+}
+
+.switch:hover, :where(input[type="checkbox"][role="switch"]):hover {
+    border-color: var(--color-switch-hover-border);
+}
+.switch:active::after, :where(input[type="checkbox"][role="switch"]):active::after {
+    transform: scale(0.875);
+}
+
+.switch:checked, :where(input[type="checkbox"][role="switch"]):checked {
+    background-color: var(--color-switch-checked-background);
+    border-color: var(--color-switch-checked-border);
+}
+.switch:checked::after, :where(input[type="checkbox"][role="switch"]):checked::after {
+    left: calc(100% - 2px);
+    background-color: var(--color-switch-checked-thumb);
+    translate: -100% 0;
+}
+.switch:checked:dir(rtl)::after, :where(input[type="checkbox"][role="switch"]):checked:dir(rtl)::after {
+    left: 2px;
+    translate: none;
+}
+
+.switch:focus-visible, :where(input[type="checkbox"][role="switch"]):focus-visible {
+    outline: solid 1px var(--color-switch-focus);
+    outline-offset: 2px;
+}
+
+.switch[aria-invalid="true"], :where(input[type="checkbox"][role="switch"])[aria-invalid="true"] {
+    border-color: var(--color-error-normal);
+}
+
+.switch:disabled, :where(input[type="checkbox"][role="switch"]):disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+.switch:disabled::after, :where(input[type="checkbox"][role="switch"]):disabled::after {
+    transform: none;
+}

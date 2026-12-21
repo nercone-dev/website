@@ -2,7 +2,7 @@
     class Cursor {
         static DEFAULTS = {
             selector:       '#cursor',
-            linkSelector:   'a, button, summary, [role="button"], input[type="submit"], input[type="button"], .segmented-control > label',
+            linkSelector:   'a, button, summary, [role="button"], input[type="submit"], input[type="button"], .segmented-control > label, .toggle-button, label:has(> input[type="checkbox"], > input[type="radio"])',
             systemSelector: '.cursor-system',
             activeClass:    'cursor-active',
             padding:        6,
