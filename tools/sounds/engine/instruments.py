@@ -113,6 +113,44 @@ class Analog(Instrument):
         return output * level
 
 @dataclass(frozen=True)
+class Mallet(Instrument):
+    # A struck bar or glass: a sum of sine modes, each with its own decay, plus a short strike noise.
+    # Each mode is (frequency ratio, gain, decay ratio); a mode rings for decay * decay ratio seconds (T60).
+    modes: Tuple[Tuple[float, float, float], ...] = ((1.0, 1.0, 1.0), (4.0, 0.25, 0.3), (10.0, 0.06, 0.12))
+    decay: float = 0.5
+    attack: float = 0.002
+    release: float = 0.08
+    brightness: float = 0.5
+    noise: float = 0.0
+    noise_decay: float = 0.004
+    noise_band: Tuple[float, float] = (1500.0, 9000.0)
+    bend: float = 0.0
+    bend_time: float = 0.01
+    seed: int = 0
+
+    def render(self, pitch: int, velocity: float, duration: float, rate: int) -> Buffer:
+        frequency = Pitch.frequency(pitch)
+        count = max(int(round(min(duration + self.release, self.decay * 1.1) * rate)), 1)
+        time = Signal.seconds(count, rate)
+        bend = 2.0 ** (self.bend * np.exp(-time / max(self.bend_time, 1e-6)) / 12.0)
+        phase = 2 * math.pi * np.cumsum(frequency * bend) / rate
+        mono = np.zeros(count)
+        for ratio, gain, decay in self.modes:
+            if frequency * ratio * 2.0 ** (max(self.bend, 0.0) / 12.0) >= rate * 0.45:
+                continue
+            # A harder strike (higher velocity) excites the upper modes more, as a real mallet does.
+            emphasis = (velocity ** (self.brightness * math.log2(max(ratio, 1.0)))) if ratio > 1.0 else 1.0
+            mono += gain * emphasis * np.sin(ratio * phase) * np.exp(-time * Signal.DECAY60 / max(self.decay * decay, 1e-6))
+        if self.noise > 0:
+            low, high = self.noise_band
+            strike = Signal.noise(count, Signal.seed(pitch, self.seed, 29))
+            strike = Signal.filter(strike, rate, lambda f: Signal.highpass(f, low, 2) * Signal.lowpass(f, high, 2))
+            mono += self.noise * strike * np.exp(-time / max(self.noise_decay, 1e-6))
+        onset = (0.5 - 0.5 * np.cos(math.pi * np.clip(time / max(self.attack, 1e-6), 0.0, 1.0)))
+        damping = np.exp(-np.maximum(time - duration, 0.0) * Signal.DECAY60 / max(self.release, 1e-6))
+        return Signal.center(mono * onset * damping * velocity)
+
+@dataclass(frozen=True)
 class Sweep(Instrument):
     low: float = 300.0
     high: float = 9000.0

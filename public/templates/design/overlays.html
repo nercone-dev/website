@@ -125,6 +125,7 @@ popup.toggle(document.getElementById('confirm'));</code></pre>
     <button class="button-error" type="button" data-toast="Connection failed" data-toast-variant="error">Error</button>
 </div>
 <pre><code>&lt;button class="script-only" type="button" data-toast="Saved" data-toast-variant="success"&gt;Save&lt;/button&gt;</code></pre>
+<p>Each toast fires <code>toast-show</code> when it is shown, which bubbles up to <code>document</code> with the variant (or <code>null</code>) in <code>event.detail.variant</code>. <a href="/design/sounds"><code>sound.js</code></a> plays a sound for it.</p>
 
 <h3>Script</h3>
 <div class="flex script-only demo-wrap">

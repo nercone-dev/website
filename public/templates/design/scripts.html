@@ -124,6 +124,14 @@ window.nercone.register('clock', new Clock());</code></pre>
                 <td><code>selector</code> (<code>'.slider, input[type="range"]'</code>), <code>property</code> (<code>'--slider-value'</code>)</td>
             </tr>
             <tr>
+                <td><code>sound</code></td><td><code>Sound</code></td><td>Plays the UI sounds, unless the visitor turns them off. See <a href="/design/sounds">Sounds</a></td>
+                <td><code>baseURL</code>, <code>sounds</code>, <code>formats</code>, <code>enabled</code> (<code>true</code>), <code>volume</code> (<code>0.8</code>), <code>storageKey</code> (<code>'nercone-sound'</code>), <code>volumeStorageKey</code> (<code>'nercone-sound-volume'</code>), <code>triggerAttribute</code> (<code>'data-sound-trigger'</code>), <code>volumeAttribute</code> (<code>'data-sound-volume'</code>), <code>soundAttribute</code> (<code>'data-sound'</code>), <code>previewAttribute</code> (<code>'data-sound-preview'</code>), <code>toastSounds</code>, <code>toastSound</code> (<code>'notify'</code>), <code>tickInterval</code> (<code>80</code>), <code>latency</code> (<code>250</code>), <code>darkLowpass</code> (<code>3500</code>; <code>null</code> turns it off), <code>darkGain</code> (<code>0.85</code>)</td>
+            </tr>
+            <tr>
+                <td><code>ambient</code></td><td><code>Ambient</code></td><td>Plays the ambient music, made by <code>AmbientMusic</code>, unless the visitor turns it off. See <a href="/design/sounds">Sounds</a></td>
+                <td><code>enabled</code> (<code>true</code>), <code>volume</code> (<code>0.5</code>), <code>storageKey</code> (<code>'nercone-ambient'</code>), <code>volumeStorageKey</code> (<code>'nercone-ambient-volume'</code>), <code>triggerAttribute</code> (<code>'data-ambient-trigger'</code>), <code>volumeAttribute</code> (<code>'data-ambient-volume'</code>), <code>music</code> (options of <code>AmbientMusic</code>), <code>fadeIn</code> (<code>4</code>), <code>fadeOut</code> (<code>0.6</code>), <code>interval</code> (<code>250</code>), <code>activity</code>, <code>activityDecay</code> (<code>15</code>), <code>darkLowpass</code> (<code>3500</code>), <code>darkGain</code> (<code>0.85</code>)</td>
+            </tr>
+            <tr>
                 <td><code>stack-bar</code></td><td><code>Progress</code></td><td>Sets <code>--stack-bar-value</code>. See <a href="/design/data">Data Display</a></td>
                 <td>Those of <code>progress</code>, with <code>selector</code> (<code>'.stack-bar-segment'</code>), <code>property</code> (<code>'--stack-bar-value'</code>), <code>max</code> (<code>1</code>), and <code>data-value</code>, <code>data-min</code>, and <code>data-max</code> as the attributes</td>
             </tr>

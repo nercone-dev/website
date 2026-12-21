@@ -145,7 +145,8 @@ class Loudness:
             hops = weighted.shape[-1] // hop
             energy = np.square(weighted[:hops * hop]).reshape(hops, hop).sum(axis=1)
             if hops < 4:
-                block = np.array([energy.sum() / (4 * hop)])
+                # Shorter than one 400 ms gating block: measure all of it as one block, padded with silence.
+                block = np.array([float(np.square(weighted).sum()) / (4 * hop)])
             else:
                 block = (energy[:-3] + energy[1:-2] + energy[2:-1] + energy[3:]) / (4 * hop)
             powers = block if powers is None else powers + block

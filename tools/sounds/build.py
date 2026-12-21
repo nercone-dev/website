@@ -13,11 +13,15 @@ from engine.audio import Encoder
 from engine.midi import MIDIFile
 from engine.mixer import Mixer
 from engine.score import Song
+from sources.ui import Close, Error, Navigate, Notify, Open, Success, Tap, Tick, ToggleOff, ToggleOn, Warning
 from sources.zerc import Zerc
 from sources.zercone import Zercone
 
 class Builder:
-    songs: ClassVar[Dict[str, Type[Song]]] = {song.path(): song for song in (Zerc, Zercone)}
+    songs: ClassVar[Dict[str, Type[Song]]] = {song.path(): song for song in (
+        Zerc, Zercone,
+        Tap, Tick, ToggleOn, ToggleOff, Open, Close, Navigate, Notify, Success, Warning, Error,
+    )}
 
     default_output: ClassVar[Path] = Path(__file__).resolve().parents[2].joinpath("public", "static", "assets", "sounds")
     default_formats: ClassVar[List[str]] = [".flac", ".mp3"]

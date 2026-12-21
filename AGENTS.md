@@ -26,6 +26,7 @@
 .
 ├── AGENTS.md / CLAUDE.md      このファイル(CLAUDE.mdはシンボリックリンク)
 ├── README.md
+├── .docs/                      開発者向けドキュメント(設計の経緯など。例: sounds.md)
 ├── pyproject.toml / uv.lock   Pythonパッケージ(uv_build)。パッケージ名 nercone-website
 ├── Dockerfile                 マルチステージビルド(builder → distroless)
 ├── docker-compose.yml         本番用

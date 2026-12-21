@@ -15,3 +15,7 @@ import "./components/stack-bar.js";
 import "./components/swatch.js";
 import "./components/toast.js";
 import "./components/view-transition.js";
+// sound.js comes after view-transition.js: it tells a link taken by a page transition from one that loads a new page
+// by whether the click was prevented, so its click listener must run after the one of view-transition.js.
+import "./components/sound.js";
+import "./components/ambient.js";

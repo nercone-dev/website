@@ -89,6 +89,8 @@
 
             container.append(toast);
             this.trim();
+            // Lets other features respond to the toast, such as sound.js, which plays a sound for its variant.
+            toast.dispatchEvent(new CustomEvent('toast-show', { bubbles: true, detail: { variant: Toast.VARIANTS.includes(variant) ? variant : null } }));
             return toast;
         }
 

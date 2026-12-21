@@ -1,0 +1,34 @@
+/* The music button in the header: a note, struck through while the music is off. */
+.ambient-toggle {
+    color: inherit;
+    background: none;
+    border: none;
+    outline: none;
+    appearance: none;
+
+    font: inherit;
+    line-height: inherit;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    /* At least 24 px square to press (WCAG 2.5.8), without taking more room in the header than the text beside it. */
+    min-width: 24px;
+    min-height: 24px;
+    margin: -4px;
+    padding: 0;
+
+    cursor: pointer;
+}
+.ambient-toggle:focus-visible {
+    outline: solid 1px currentColor;
+    outline-offset: 2px;
+}
+.ambient-toggle svg {
+    width: 1.2em;
+    height: 1.2em;
+}
+.ambient-toggle[aria-pressed="true"] .ambient-toggle-slash {
+    display: none;
+}

@@ -1,0 +1,111 @@
+---
+title: Sounds - Nercone Design
+description: The UI sounds and the ambient music of Nercone Design, when they play, how they were designed, and how to control them with sound.js and ambient.js.
+base: design
+---
+
+<div class="hero">
+    <h1>Sounds</h1>
+    <p>Short, quiet sounds for buttons, switches, popups, page transitions, and toasts, and calm music under every page. Both are on until you turn them off.</p>
+</div>
+
+<h2>Turning sounds off</h2>
+<p class="script-only">Sounds are on by default. Browsers let a page make sound only after you click or press a key on it, so nothing plays before that. Turn the sounds off here, and the music here or with the note button in the header. The choices and the volumes are saved in this browser and apply to every page.</p>
+<noscript><p>JavaScript is required to play sounds, so the controls are hidden.</p></noscript>
+<div class="segmented-control script-only" role="radiogroup" aria-label="Sounds">
+    <label><input type="radio" name="sound" data-sound-trigger="off"><span>Off</span></label>
+    <label><input type="radio" name="sound" data-sound-trigger="on"><span>On</span></label>
+</div>
+<div class="layer script-only">
+    <label for="sound-volume">Volume</label>
+    <input id="sound-volume" type="range" min="0" max="100" step="5" value="80" data-sound-volume>
+</div>
+<div class="segmented-control script-only" role="radiogroup" aria-label="Music">
+    <label><input type="radio" name="ambient" data-ambient-trigger="off"><span>Music off</span></label>
+    <label><input type="radio" name="ambient" data-ambient-trigger="on"><span>Music on</span></label>
+</div>
+<div class="layer script-only">
+    <label for="ambient-volume">Music volume</label>
+    <input id="ambient-volume" type="range" min="0" max="100" step="5" value="50" data-ambient-volume>
+</div>
+
+<h2>The sounds</h2>
+<p class="script-only">Press a button to hear a sound, even while sounds are off.</p>
+<div class="table-scroll">
+    <table>
+        <thead>
+            <tr><th>Sound</th><th>Kind</th><th>Plays when</th><th>Shape</th></tr>
+        </thead>
+        <tbody>
+            <tr><td><button type="button" data-sound-preview="tap"><code>tap</code></button></td><td>Primary</td><td>A button or <code>&lt;summary&gt;</code> is pressed, or a <code>&lt;select&gt;</code> changes</td><td>A soft wooden click, A5</td></tr>
+            <tr><td><button type="button" data-sound-preview="tick"><code>tick</code></button></td><td>Primary</td><td>A slider moves (at most every 80 ms)</td><td>A tiny click, F6</td></tr>
+            <tr><td><button type="button" data-sound-preview="toggle-on"><code>toggle-on</code></button></td><td>Primary</td><td>A checkbox is checked, or a radio button is chosen</td><td>A click and a glass note, F6</td></tr>
+            <tr><td><button type="button" data-sound-preview="toggle-off"><code>toggle-off</code></button></td><td>Primary</td><td>A checkbox is unchecked</td><td>A click and a lower glass note, C6</td></tr>
+            <tr><td><button type="button" data-sound-preview="open"><code>open</code></button></td><td>Secondary</td><td>A popup, popover, or <code>&lt;details&gt;</code> opens</td><td>Two glass notes rising a fourth, A5 to D6</td></tr>
+            <tr><td><button type="button" data-sound-preview="close"><code>close</code></button></td><td>Secondary</td><td>It closes</td><td>The same notes falling, D6 to A5</td></tr>
+            <tr><td><button type="button" data-sound-preview="navigate"><code>navigate</code></button></td><td>Secondary</td><td>A page transition to another page starts, or you go back or forward</td><td>A glass note gliding up into F5</td></tr>
+            <tr><td><button type="button" data-sound-preview="notify"><code>notify</code></button></td><td>Notification</td><td>A toast without a variant, or <code>information</code>, is shown</td><td>A bell and glass dyad, F6 and C7</td></tr>
+            <tr><td><button type="button" data-sound-preview="success"><code>success</code></button></td><td>Notification</td><td>A <code>success</code> toast is shown</td><td>A rising arpeggio that rests on F6</td></tr>
+            <tr><td><button type="button" data-sound-preview="warning"><code>warning</code></button></td><td>Notification</td><td>A <code>warning</code> toast is shown</td><td>The same note twice, D6</td></tr>
+            <tr><td><button type="button" data-sound-preview="error"><code>error</code></button></td><td>Notification</td><td>An <code>error</code> toast is shown</td><td>A falling minor third, B♭5 to G5, darker</td></tr>
+        </tbody>
+    </table>
+</div>
+<p>A link that loads a new page plays nothing, because leaving the page would cut the sound off, and neither does a link within the page. A popup or toast opened by a script plays its sound as well. Browsers that do not fire <code>toggle</code> on <code>&lt;dialog&gt;</code> (such as Safari before 26) play no sound when a popup opens or closes.</p>
+
+<h2>Design</h2>
+<p>The sounds follow the calmer sound design of recent systems, such as Windows 11, whose sounds were rounded to match its rounded corners, and the sound guidelines of Material Design.</p>
+<ul>
+    <li><b>Quiet where frequent.</b> The more often a sound plays, the shorter and quieter it is. Primary sounds last a third of a second or less and have no melody; notifications last about a second and are about 8 LU louder than a tap.</li>
+    <li><b>Rounded.</b> Every sound is a struck bar or glass made of sine waves with soft attacks, with no sharp, buzzing waveforms. A short, small room gives them air without a tail that gets in the way.</li>
+    <li><b>Direction means something.</b> Opening rises and closing falls; switching on is higher than switching off. A success rises to rest on the keynote, a warning repeats one note, and an error falls a minor third.</li>
+    <li><b>One key.</b> Every sound is in F major, the key of the Zerc chime, so that sounds that overlap still sound well together.</li>
+    <li><b>Softer in the dark.</b> As in Windows 11, the sounds are softer with a dark color scheme: lowpassed at 3.5 kHz and a little quieter.</li>
+    <li><b>On by default, easy to turn off.</b> Sounds and music are part of the design, so they are on, but the music can be turned off from the header of every page, and both choices are remembered.</li>
+</ul>
+<p>One action plays one sound: of the sounds that come within 80 ms of each other, only the strongest kind is heard, so that pressing the button that opens a popup plays only <code>open</code>, and the button that shows a toast plays only the toast's sound. A page transition plays only <code>navigate</code>, even when it closes the menu or a popup.</p>
+
+<h2>Ambient music</h2>
+<p>Like the menu music of a game console or the background music of Opera GX, calm music plays under every page while you are on the site. It is not a recording: it is made in your browser while it plays, so nothing is downloaded and it never repeats.</p>
+<ul>
+    <li><b>Slow chords.</b> Soft pad chords in F major change every 10 to 14 seconds, each a seventh or ninth chord that shares notes with the next, over a quiet bass.</li>
+    <li><b>Glass notes.</b> Now and then, a note of the glass mallet of the UI sounds, from the chord or the F major pentatonic scale, with a soft echo, in a large room.</li>
+    <li><b>Follows you.</b> Clicking, typing and scrolling make it a little brighter and the notes more frequent; it settles again when you stop. Going to another page moves it to a new chord.</li>
+    <li><b>Steps aside.</b> It fades out while the tab is hidden and while a video or audio on the page is playing, and is softer with a dark color scheme, like the UI sounds.</li>
+</ul>
+
+<h2>Usage</h2>
+<p><code>sound.js</code> plays the sounds by itself for the elements above. Attributes change what plays:</p>
+<div class="table-scroll">
+    <table>
+        <thead>
+            <tr><th>Attribute</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+            <tr><td><code>data-sound="NAME"</code></td><td>The element and its descendants play the sound <code>NAME</code> instead of their own. <code>data-sound="none"</code> silences them</td></tr>
+            <tr><td><code>data-sound-preview="NAME"</code></td><td>A click plays the sound <code>NAME</code>, even while sounds are off</td></tr>
+            <tr><td><code>data-sound-trigger</code></td><td>Turns sounds on or off: <code>"on"</code> or <code>"off"</code> on a radio button or button, <code>"toggle"</code> on a button. On a checkbox, sounds follow whether it is checked. Radio buttons and checkboxes are checked to match</td></tr>
+            <tr><td><code>data-sound-volume</code></td><td>On <code>&lt;input type="range"&gt;</code>, sets the volume from its <code>min</code> (silent) to its <code>max</code></td></tr>
+            <tr><td><code>data-ambient-trigger</code></td><td>Turns the music on or off, like <code>data-sound-trigger</code>. A button with <code>"toggle"</code> gets <code>aria-pressed</code> to match</td></tr>
+            <tr><td><code>data-ambient-volume</code></td><td>On <code>&lt;input type="range"&gt;</code>, sets the volume of the music</td></tr>
+        </tbody>
+    </table>
+</div>
+<pre><code>&lt;button type="button" data-sound="success"&gt;Save&lt;/button&gt;
+&lt;button type="button" data-sound="none"&gt;Silent&lt;/button&gt;
+&lt;label&gt;&lt;input type="checkbox" data-sound-trigger&gt; Sounds&lt;/label&gt;</code></pre>
+<p>From a script:</p>
+<pre><code>const sound = window.nercone.get('sound');
+sound.set(true);           // turns sounds on, and saves it
+sound.setVolume(0.5);      // from 0 to 1
+sound.play('success');     // plays only while sounds are on
+sound.play('success', { force: true }); // plays even while they are off: only for a sound the visitor asked to hear
+
+const ambient = window.nercone.get('ambient');
+ambient.set(false);        // turns the music off, and saves it
+ambient.setVolume(0.3);    // from 0 to 1</code></pre>
+
+<h3>Files</h3>
+<p>The sounds are in <code>sounds/ui/</code>, as FLAC and MP3, 48 kHz stereo. FLAC is used where the browser can play it, because MP3 begins with a short silence from its encoder. They are made from code with the synthesizer in <code>tools/sounds</code>, together with their MIDI files:</p>
+<pre><code>cd tools/sounds
+uv run build.py ui</code></pre>

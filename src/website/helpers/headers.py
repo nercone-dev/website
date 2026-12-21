@@ -59,7 +59,7 @@ class ContentSecurityPolicy:
             "style-src":       ["assets.nercone.dev"],
             "script-src":      ["assets.nercone.dev"],
             "manifest-src":    ["'self'"],
-            "connect-src":     ["'self'"],
+            "connect-src":     ["'self'", "assets.nercone.dev"],
             "frame-src":       ["'self'"],
             "frame-ancestors": ["'self'"],
             "base-uri":        ["'self'"],

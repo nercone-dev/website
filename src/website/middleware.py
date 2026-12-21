@@ -182,7 +182,7 @@ class Middleware:
             set_header("Cache-Control", "no-store")
         elif not state["response"]["headers"]["cache-control"].initial:
             set_header("Cache-Control", state["response"]["headers"]["cache-control"].header)
-        elif content_type.startswith("font/"):
+        elif content_type.startswith(("font/", "audio/")):
             set_header("Cache-Control", "max-age=604800")
         elif content_type.startswith(("text/css", "text/javascript", "application/javascript")):
             set_header("Cache-Control", "max-age=43200")
@@ -208,7 +208,7 @@ class Middleware:
         if "text/html" in content_type:
             set_header("Cross-Origin-Opener-Policy", "same-origin", override=False)
 
-        if content_type.startswith(("text/css", "text/javascript", "application/javascript", "font/", "image/")):
+        if content_type.startswith(("text/css", "text/javascript", "application/javascript", "font/", "image/", "audio/")):
             set_header("Cross-Origin-Resource-Policy", "cross-origin", override=False)
 
             set_header("Access-Control-Allow-Origin", "*", override=False)
