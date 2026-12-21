@@ -1,6 +1,6 @@
 @import url("./base/dark.css");
 
 :root {
-    --color-background:     var(--color-grey-0) !important;
-    --color-background-alt: var(--color-grey-10) !important;
+    --color-background:     var(--color-grey-0);
+    --color-background-alt: var(--color-grey-10);
 }
