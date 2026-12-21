@@ -74,7 +74,7 @@ def init_context(context: Dict[str, Any], request: Request) -> None:
     context["daily_quote"] = daily_quote
 
 def render_mode(request: Request) -> Literal["html", "markdown"]:
-    if any([request.scope["nercone"]["request"]["url"].path.endswith(".md"), "text/markdown" in (request.headers.get("accept") or "").lower(), (request.headers.get("user-agent") or "").lower().startswith("curl")]):
+    if any([request.scope["nercone"]["request"]["url"].path.endswith(".md"), "text/markdown" in (request.headers.get("accept") or "").lower(), (request.headers.get("user-agent") or "").lower().startswith(("curl", "soyocurl"))]):
         return "markdown"
     else:
         return "html"
