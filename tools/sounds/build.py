@@ -13,13 +13,14 @@ from engine.audio import Encoder
 from engine.midi import MIDIFile
 from engine.mixer import Mixer
 from engine.score import Song
+from sources.millennium import Millennium
 from sources.ui import Close, Error, Navigate, Notify, Open, Success, Tap, Tick, ToggleOff, ToggleOn, Warning
 from sources.zerc import Zerc
 from sources.zercone import Zercone
 
 class Builder:
     songs: ClassVar[Dict[str, Type[Song]]] = {song.path(): song for song in (
-        Zerc, Zercone,
+        Zerc, Zercone, Millennium,
         Tap, Tick, ToggleOn, ToggleOff, Open, Close, Navigate, Notify, Success, Warning, Error,
     )}
 

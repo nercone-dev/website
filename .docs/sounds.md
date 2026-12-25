@@ -9,6 +9,7 @@ The UI sounds and the ambient music of nercone.dev: what they are, why they soun
 | `tools/sounds/sources/ui.py` | The sounds, one `Earcon` (a `Song`) each, written as notes in seconds (tempo 60) |
 | `tools/sounds/palette.py` | `wood()`, `glass()`, `bell()` (mallet voices) and `room()` (the reverb) |
 | `tools/sounds/engine/instruments.py` | `Mallet`: modal synthesis of a struck bar |
+| `tools/sounds/sources/millennium.py` | The song "Millennium", transcribed from a hummed recording (see [Millennium](#millennium)) |
 | `public/static/assets/sounds/ui/` | The rendered `.flac`, `.mp3` and `.mid`. Generated: edit the sources and run `uv run build.py ui` in `tools/sounds` |
 | `public/static/assets/scripts/components/sound.js` | The `sound` feature that plays them |
 | `public/static/assets/scripts/components/ambient.js` | `AmbientMusic`, which makes the ambient music, and the `ambient` feature that plays it |
@@ -68,3 +69,23 @@ Calm music under every page, after the menu music of game consoles (PlayStation)
 - **Robustness.** A choice made in another tab follows through the `storage` event. The suspend after a fade-out is a single cancellable timer, so a quick hide, show and hide does not cut the second fade. After a stall of the main thread longer than the lookahead, overdue notes start once, now, not all at once. `statechange` calls `update()`, so the music comes back after an interruption (such as a call on iOS). A volume of 0 suspends the context like turning it off. Removed media elements are pruned on every update, because their `pause` event fires while detached and is not seen on `document`.
 - **Separate from the UI sounds.** Its own switch, volume and `localStorage` keys (`nercone-ambient`, `nercone-ambient-volume`), because a visitor may want one without the other. The header button switches only the music: the music is the sound that plays without an action, so that is the one that must be easy to stop from every page.
 - **Dark scheme.** The same 3.5 kHz lowpass and ×0.85 gain as the UI sounds, checked at each chord change and page.
+
+## Millennium
+
+`tools/sounds/sources/millennium.py` is a 7-minute song made from a recording of the owner humming while tapping a foot. The recording is not in the repository. `MELODY` is the transcription; everything else is arrangement.
+
+### How the recording was read
+
+- **Taps and voice were separated by frequency.** The taps lie below about 85 Hz, the voice above about 90 Hz. In a breath the pitch tracker sometimes follows a tap, near 39 (MIDI). Dropping everything that low also dropped the lowest sung note, F2 (41); it was found again in the harmonics above 150 Hz, where the taps do not reach.
+- **A tap is an eighth.** The melody moves in steps of one or two taps, and its long notes fall every 8 taps, so 8 taps are a 4/4 bar. The recording speeds up from about 88 to 103 BPM; the song keeps its average, 96 BPM.
+- **Scale: D♭ major pentatonic, ending on B♭** (written as B♭ minor). The one unclear note lies at 48.6 on average, between C (48) and D♭ (49). It was read as D♭: the other notes are about 0.07 flat, and it lies 2.9 above the B♭ and 2.2 below the E♭ around it. Read as C, the scale would be A♭ major pentatonic, which fits the whole recording worse.
+- **Breaths.** A gap of up to two taps after a note is a breath, and the note is held through it. Longer gaps are rests. In a few places a breath made the bar longer or shorter; the bar is restored to 8 taps. The largest change is at bars 117–118: the recording has about 18 taps from bar 116 to bar 119 and the song has 24, so that the sections after it stay on the 8-bar grid. The accompaniment fills the rest of bar 118.
+- **Uncertain notes.** The A♭2 on the first beat of bars 155 and 163 and in bar 167 is sung between F2 and A♭2; the first two follow the same figure in bars 149, 154, 157 and 162.
+- **Not written as notes**: the scoops into and overshoots around a new note, slides between notes, and a wobble of about a semitone once per tap on held notes. The wobble is weak wherever the taps are weak, so it comes from the body shaking, not from the melody.
+- **Form.** The same figure returns in bars 11, 27, 43 and 59, exactly 16 bars apart, which gives two bars of introduction and 21 sections of 8 bars. The loudness of the taps changes at the same borders (it enters at bar 11, drops at bar 75, and is loudest from bar 139), so the arrangement follows it.
+
+### Arrangement
+
+- **Chords** are not in the recording. For each section, the progression was chosen among common four-chord ones by how much of the melody falls on chord tones. The fourth of the A♭ chord replaces its third in bars where the melody sings D♭, because C and D♭ would clash.
+- **`Taps`** keeps the foot taps as a soft thud on every eighth in the introduction and in the sections without drums, and swells into the climax.
+- The melody sounds an octave above the hum (`Lead`, `Keys`), with `Hum` at the original pitch.
