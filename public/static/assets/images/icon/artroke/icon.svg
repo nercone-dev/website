@@ -17,19 +17,19 @@
       }
 
       .cls-4 {
-        fill: #1a1a1a;
+        clip-path: url(#clippath);
       }
 
       .cls-5 {
-        clip-path: url(#clippath);
+        fill: #181818;
       }
     </style>
     <clipPath id="clippath">
       <rect class="cls-1" x="0" y="0" width="1024" height="1024"/>
     </clipPath>
   </defs>
-  <rect class="cls-4" x="0" y="0" width="1024" height="1024"/>
-  <g class="cls-5">
+  <rect class="cls-5" x="0" y="0" width="1024" height="1024"/>
+  <g class="cls-4">
     <g>
       <circle class="cls-2" cx="1024" cy="1024" r="500"/>
       <circle class="cls-2" cx="24" cy="24" r="500"/>
