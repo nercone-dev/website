@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="_レイヤー_1" data-name="レイヤー 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <style>
+      .cls-1 {
+        stroke: #ff4f54;
+      }
+
+      .cls-1, .cls-2, .cls-3, .cls-4, .cls-5, .cls-6 {
+        fill: none;
+        stroke-linecap: square;
+        stroke-miterlimit: 10;
+        stroke-width: 32px;
+      }
+
+      .cls-2 {
+        stroke: #d5c353;
+      }
+
+      .cls-3 {
+        stroke: #72a7ff;
+      }
+
+      .cls-4 {
+        stroke: #72d48a;
+      }
+
+      .cls-5 {
+        stroke: #f889ad;
+      }
+
+      .cls-6 {
+        stroke: #a797f9;
+      }
+
+      .cls-7 {
+        fill: #181818;
+      }
+    </style>
+  </defs>
+  <rect class="cls-7" width="1024" height="1024"/>
+  <line id="S1" class="cls-1" x1="256" y1="160" x2="256" y2="512"/>
+  <polyline id="S2" class="cls-2" points="256 128 768 128 768 512"/>
+  <line id="S3" class="cls-4" x1="288" y1="512" x2="736" y2="512"/>
+  <line id="S4" class="cls-3" x1="256" y1="896" x2="736" y2="896"/>
+  <line id="S5" class="cls-6" x1="256" y1="544" x2="256" y2="864"/>
+  <line id="S6" class="cls-5" x1="768" y1="544" x2="768" y2="896"/>
+</svg>
